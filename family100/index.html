@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Family 100 — Gensora Clone</title>
+<meta name="description" content="Game tebak survei Family 100: tulis jawabanmu, jawaban benar terbuka di papan, jawaban salah kena tanda X." />
+<meta name="theme-color" content="#0b3fa8" />
+<link rel="icon" href="../assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Raleway",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #7cc4ff 0%, rgba(124,196,255,0) 55%),
+      linear-gradient(180deg,#123a8f 0%,#0b3fa8 34%,#072a78 62%,#041a52 100%);
+    display:grid;place-items:center;
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input{font-family:inherit}
+
+  .stage{
+    position:relative;width:min(100vw,100dvh);height:min(100vw,100dvh);overflow:hidden;
+    display:flex;flex-direction:column;border-radius:20px;
+    border:2px solid rgba(255,209,102,.45);box-shadow:0 24px 70px rgba(0,0,0,.55);
+    background:
+      radial-gradient(rgba(255,255,255,.5) 1.4px,transparent 1.8px),
+      radial-gradient(120% 60% at 50% 0%, #7cc4ff 0%, rgba(124,196,255,0) 55%),
+      linear-gradient(180deg,#123a8f 0%,#0b3fa8 34%,#072a78 62%,#041a52 100%);
+    background-size:38px 38px,100% 100%,100% 100%;background-position:center 150px,0 0,0 0;
+  }
+  .stage::before{ /* lantai panggung berkilau */
+    content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:34%;pointer-events:none;
+    background:
+      radial-gradient(60% 90% at 50% 110%, rgba(255,210,90,.28), rgba(255,210,90,0) 70%),
+      linear-gradient(180deg, rgba(80,170,255,.16), rgba(4,26,82,.55));
+    border-top:3px solid rgba(255,209,102,.85);
+    box-shadow:0 -14px 34px rgba(255,190,60,.22) inset;
+  }
+  .arch{
+    position:absolute;top:-14vmin;left:50%;transform:translateX(-50%);width:130%;height:36vmin;border-radius:50%;
+    border:16px solid transparent;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(0,0,0,0),rgba(0,0,0,0)) padding-box,
+      linear-gradient(180deg,#ffd166,#e23b3b 55%,#ffd166) border-box;
+    -webkit-mask:linear-gradient(#000,#000) padding-box,linear-gradient(#000,#000);
+    -webkit-mask-composite:xor;mask-composite:exclude;opacity:.95;
+  }
+
+  /* ===== Bar atas: level, skor, strike ===== */
+  .topbar{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:1.2vmin;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;flex-shrink:0}
+  .level-pill{
+    background:linear-gradient(180deg,#2b6fe0,#1247ad);border:1.5px solid #9fd0ff;color:#fff;
+    font-size:2.7vmin;font-weight:900;letter-spacing:.04em;padding:1.1vmin 3.5vmin;border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,.35);
+  }
+  .score-row{display:flex;align-items:center;gap:12px}
+  .score-pill{
+    background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;min-width:26vmin;text-align:center;
+    font-size:5vmin;font-weight:900;font-variant-numeric:tabular-nums;padding:1vmin 4vmin;border-radius:999px;
+    border:2px solid #fff3bf;box-shadow:0 6px 14px rgba(0,0,0,.35);
+  }
+  .strikes{display:flex;gap:6px}
+  .strike-box{
+    width:7vmin;height:7vmin;border-radius:9px;display:grid;place-items:center;font-size:4vmin;font-weight:900;
+    background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);color:transparent;
+    text-shadow:none;transition:all .15s ease;
+  }
+  .strike-box.hit{background:#d92d20;border-color:#ffb3ab;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+
+  /* ===== Papan jawaban ===== */
+  .board{position:relative;z-index:2;display:flex;flex-direction:column;gap:1vmin;padding:2.2vmin 4vmin .5vmin;flex:0 0 auto}
+  .ans-row{
+    flex:none;height:7vmin;border-radius:10px;display:flex;align-items:center;gap:.8vmin;padding:1vmin 2.5vmin;
+    background:linear-gradient(180deg,rgba(23,107,220,.92),rgba(10,64,170,.92));
+    border:1px solid rgba(159,208,255,.4);box-shadow:0 3px 8px rgba(0,0,0,.3);
+    overflow:hidden;
+  }
+  .ans-row.current{background:linear-gradient(180deg,#8fd0ff,#4aa8f5);border-color:#eaf6ff}
+  .ans-row .slot{
+    width:3.1vmin;height:3.1vmin;border-radius:4px;background:#05070d;flex-shrink:0;
+    display:grid;place-items:center;font-size:2.1vmin;font-weight:900;color:#ffd166;
+  }
+  .ans-row .slot.gap{background:transparent}
+  .ans-row .slot.hint{background:#5a3b00;color:#ffe066}
+  .ans-row .ans-text{
+    font-size:3.5vmin;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;
+    flex:1;min-width:0;
+  }
+  .ans-row .ans-points{
+    flex-shrink:0;background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;
+    font-size:2.7vmin;font-weight:900;padding:.7vmin 2.2vmin;border-radius:999px;font-variant-numeric:tabular-nums;
+  }
+  .ans-row.revealed{animation:flipIn .45s ease both}
+  @keyframes flipIn{from{transform:rotateX(82deg);opacity:.4}to{transform:rotateX(0);opacity:1}}
+
+  /* ===== Banner pertanyaan ===== */
+  .question-banner{
+    position:relative;z-index:2;margin:1.8vmin 4vmin 0;padding:2.8vmin 3vmin;border-radius:12px;text-align:center;
+    flex:1;display:flex;align-items:center;justify-content:center;min-height:20vmin;
+    background:linear-gradient(180deg,#fbbf24,#f59e0b);border:2px solid #fde68a;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);
+  }
+  .question-banner p{font-size:4.2vmin;font-weight:900;line-height:1.35;color:#451a03;text-shadow:none}
+
+  /* ===== Kontrol bawah: kotak isian (pengganti huruf acak) ===== */
+  .controls{position:relative;z-index:3;margin-top:auto;padding:1.8vmin 4vmin calc(10px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+  .hint-row{display:flex;justify-content:center;margin-bottom:1.6vmin}
+  .hint-btn{
+    display:inline-flex;align-items:center;gap:8px;min-height:7vmin;padding:1.4vmin 3vmin;border-radius:12px;
+    background:linear-gradient(180deg,#2b6fe0,#1247ad);border:1.5px solid #9fd0ff;color:#fff;
+    font-size:2.3vmin;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.35);
+  }
+  .hint-btn:disabled{opacity:.45;cursor:default}
+  .answer-form{display:flex;gap:1.6vmin;align-items:stretch}
+  .answer-input-wrap{position:relative;flex:1}
+  .answer-input{
+    width:100%;min-height:10.5vmin;border-radius:14px;border:3px solid #ffd166;background:rgba(4,20,60,.72);
+    color:#fff;font-size:3.4vmin;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    padding:2vmin 9vmin 2vmin 3vmin;box-shadow:0 6px 16px rgba(0,0,0,.4),0 0 0 4px rgba(255,209,102,.15);
+  }
+  .answer-input::placeholder{color:rgba(255,255,255,.4);text-transform:none;letter-spacing:0;font-weight:600}
+  .answer-input:focus{outline:none;border-color:#ffe066;box-shadow:0 6px 16px rgba(0,0,0,.4),0 0 0 5px rgba(255,209,102,.3)}
+  .answer-form.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  .clear-btn{
+    position:absolute;right:1vmin;top:50%;transform:translateY(-50%);width:7vmin;height:7vmin;border-radius:10px;
+    display:grid;place-items:center;font-size:3.2vmin;font-weight:900;color:rgba(255,255,255,.7);
+  }
+  .clear-btn:active{background:rgba(255,255,255,.12)}
+  .submit-btn{
+    flex-shrink:0;min-height:10.5vmin;padding:0 4vmin;border-radius:14px;
+    background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border:2px solid #fff3bf;
+    font-size:2.9vmin;font-weight:900;letter-spacing:.05em;box-shadow:0 6px 14px rgba(0,0,0,.4);
+  }
+  .submit-btn:active{transform:scale(.97)}
+  .submit-btn:disabled{opacity:.5}
+
+  /* ===== Tanda X raksasa ala acara TV ===== */
+  .big-x{
+    position:absolute;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;
+    font-size:42vmin;font-weight:900;line-height:1;color:#ff2d20;
+    text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 42px rgba(255,45,32,.65);
+    opacity:0;
+  }
+  .big-x.show{animation:xPop .85s ease both}
+  @keyframes xPop{
+    0%{opacity:0;transform:scale(.4) rotate(-14deg)}
+    18%{opacity:1;transform:scale(1.12) rotate(3deg)}
+    30%{transform:scale(1) rotate(0)}
+    78%{opacity:1}
+    100%{opacity:0;transform:scale(1.04)}
+  }
+
+  /* ===== Layar awal & panel akhir ronde ===== */
+  .overlay-screen{
+    position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:24px;text-align:center;
+    background:radial-gradient(90% 55% at 50% 0%,rgba(124,196,255,.35),rgba(4,26,82,.55)),rgba(3,16,54,.72);
+    backdrop-filter:blur(2px);
+  }
+  .game-logo{font-style:italic;font-weight:900;font-size:9vmin;line-height:1.02;letter-spacing:.01em;
+    color:#ffd166;text-shadow:0 3px 0 #b45309,0 7px 0 rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.5)}
+  .game-logo .small{display:block;font-size:3vmin;letter-spacing:.34em;color:#fff;font-style:normal;text-shadow:0 2px 0 rgba(0,0,0,.4);margin-top:1vmin}
+  .overlay-screen p{font-size:2.3vmin;line-height:1.6;color:rgba(255,255,255,.85);max-width:62vmin}
+  .big-btn{
+    min-height:9vmin;padding:2.4vmin 6vmin;border-radius:999px;font-size:2.9vmin;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border:2px solid #fff3bf;
+    box-shadow:0 8px 20px rgba(0,0,0,.45);
+  }
+  .big-btn:active{transform:scale(.97)}
+  .result-panel{
+    width:min(380px,100%);border-radius:18px;padding:22px 20px;text-align:center;
+    background:linear-gradient(180deg,#2f7df6,#1247ad);border:2px solid #9fd0ff;box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .result-panel h2{font-size:4vmin;font-weight:900;margin-bottom:1.4vmin}
+  .result-panel p{font-size:2.3vmin;line-height:1.6;color:rgba(255,255,255,.88)}
+  .result-panel .gain{font-size:5.5vmin;font-weight:900;color:#ffd166;margin:1.6vmin 0 .7vmin;font-variant-numeric:tabular-nums}
+  .result-panel .big-btn{margin-top:16px;width:100%}
+  #standingsScreen{justify-content:flex-start;gap:1.6vmin;padding:2.5vmin 4vmin calc(12px + env(safe-area-inset-bottom,0px))}
+  #standingsScreen .game-logo{font-size:5.2vmin}
+  .standings-list{display:flex;flex-direction:column;gap:.8vmin;width:min(94vmin,100%)}
+  .stand-row{display:flex;align-items:center;gap:2.5vmin;background:rgba(4,20,60,.85);border:1.5px solid rgba(159,208,255,.45);border-radius:12px;padding:.7vmin 2.5vmin;font-weight:800}
+  .stand-rank{width:4.6vmin;height:4.6vmin;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:2.4vmin;font-weight:900}
+  .stand-row.top1 .stand-rank{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00}
+  .stand-row.top2 .stand-rank{background:linear-gradient(180deg,#e5e7eb,#9ca3af);color:#111}
+  .stand-row.top3 .stand-rank{background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff}
+  .stand-name{flex:1;font-size:2.9vmin;min-width:0;text-align:left}
+  .stand-score{font-size:3.2vmin;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums}
+  .admin-btn{
+    position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:14px;z-index:35;
+    min-height:44px;padding:9px 14px;border-radius:999px;background:rgba(4,20,60,.72);
+    border:1.5px solid rgba(255,209,102,.7);color:#ffe066;font-size:12px;font-weight:900;letter-spacing:.06em;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
+  }
+  .admin-btn:active{transform:scale(.96)}
+  .admin-screen{align-items:stretch;justify-content:flex-start;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:left}
+  .admin-box{width:min(460px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .admin-box h2{font-size:22px;font-weight:900}
+  .admin-panel{background:rgba(4,20,60,.85);border:1.5px solid rgba(159,208,255,.45);border-radius:16px;padding:16px}
+  .admin-panel h3{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#9fd0ff;margin-bottom:10px}
+  .a-field{width:100%;min-height:48px;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;padding:12px 14px;font-size:15px;margin-bottom:10px}
+  .a-field:focus{outline:none;border-color:#ffd166}
+  textarea.a-field{min-height:64px;resize:vertical;line-height:1.45}
+  .a-row{display:flex;gap:8px;margin-bottom:8px}
+  .a-row .a-field{margin-bottom:0}
+  .a-row .q-ans-text{flex:1;min-width:0}
+  .a-row .q-ans-points{width:84px;flex-shrink:0;text-align:center}
+  .a-del{flex-shrink:0;width:44px;min-height:48px;border-radius:11px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.4);color:#fca5a5;font-size:17px;font-weight:900}
+  .a-add{min-height:44px;width:100%;border-radius:11px;border:1.5px dashed rgba(255,255,255,.35);color:#fff;font-size:13px;font-weight:800;margin:2px 0 10px}
+  .a-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .a-actions .big-btn{flex:1;padding:13px 16px;font-size:14px;min-height:50px}
+  .a-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+  .a-msg{font-size:13px;font-weight:700;line-height:1.5;min-height:18px}
+  .a-msg.ok{color:#34d399}
+  .a-msg.err{color:#fca5a5}
+  .q-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
+  .q-item .q-main{flex:1;min-width:0}
+  .q-item .q-title{font-size:14px;font-weight:800;line-height:1.4}
+  .q-item .q-ans{font-size:12px;color:rgba(255,255,255,.65);line-height:1.5;margin-top:3px}
+  .q-act{flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+  .q-act button{min-height:38px;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff}
+  .q-act .del{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.4);color:#fca5a5}
+  .login-box{width:min(360px,100%)}
+  .login-hint{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5}
+  *{scrollbar-width:none}
+  *::-webkit-scrollbar{display:none}
+  .admin-btn{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+  .admin-btn svg{width:24px;height:24px}
+  .babak-pills{flex-wrap:nowrap;width:min(94vmin,100%)}
+  .bpill{flex:1;padding:1.4vmin .5vmin;font-size:2.2vmin;white-space:nowrap}
+  .multi-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .multi-team-cell{display:flex;flex-direction:column;gap:4px}
+  .multi-team-cell .a-field{margin-bottom:0}
+  .multi-team-cell .tscore{font-size:11px;font-weight:900;color:#ffd166;text-align:right}
+  .b1-action-row{display:flex;gap:10px;align-items:stretch}
+  .b1-action-row #babak1WrongInput{flex:1;margin-bottom:0;min-height:9vmin;resize:none}
+  .b1-action-row #showAnswersBtn{flex:1}
+  .b1-action-row.has-wrong #showAnswersBtn{flex:0 0 118px;font-size:13px;line-height:1.3}
+  .babak-pills{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;width:min(88vmin,100%)}
+  .bpill{min-height:7vmin;padding:1.4vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:2.5vmin;font-weight:900}
+  .bpill.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
+  .bpill:disabled{opacity:.45;cursor:default}
+  .warn-msg{text-align:center;color:#fca5a5;font-size:2.6vmin;font-weight:800;min-height:3.4vmin;margin-bottom:1.2vmin}
+  .buzzer-box{margin-bottom:1.6vmin}
+  .buzzer-title{text-align:center;font-size:2.4vmin;font-weight:900;letter-spacing:.14em;color:#ffe066;margin-bottom:1.4vmin}
+  .buzzer-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vmin}
+  .buzz-btn{min-height:8.5vmin;border-radius:1.8vmin;background:linear-gradient(180deg,#e5484d,#b91c1c);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:2.2vmin;font-weight:900;padding:1vmin .5vmin;line-height:1.15}
+  .buzz-btn.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
+  .buzz-btn:disabled{opacity:.3;cursor:default}
+  .b2-row{display:flex;align-items:center;gap:2vmin;margin-bottom:1.4vmin}
+  .b2-row label{flex:0 0 30%;font-size:2.5vmin;font-weight:800;color:#bfe0ff;text-align:right}
+  .b2-row .a-field{margin-bottom:0;flex:1}
+  .team-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;font-weight:700}
+  .team-line:first-of-type{border-top:0}
+  .team-line b{font-variant-numeric:tabular-nums;color:#ffd166}
+  .menu-screen{justify-content:center;gap:3vmin}
+  .menu-list{display:flex;flex-direction:column;gap:1.8vmin;width:min(80vmin,100%)}
+  .menu-btn{display:flex;align-items:center;gap:2.5vmin;min-height:9vmin;padding:0 3.5vmin;border-radius:2.4vmin;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);color:#fff;font-size:3.4vmin;font-weight:900;letter-spacing:.05em;text-decoration:none;text-shadow:0 2px 0 rgba(0,0,0,.3);width:100%;text-align:left}
+  .menu-btn:active{transform:scale(.98)}
+  .menu-btn .m-icon{font-size:4.5vmin;width:8vmin;text-align:center;flex-shrink:0}
+  .m-red{background:linear-gradient(180deg,#e5484d,#b91c1c)}
+  .m-purple{background:linear-gradient(180deg,#a855f7,#7e22ce)}
+  .m-blue{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+  .m-orange{background:linear-gradient(180deg,#f59e0b,#d97706)}
+  .m-teal{background:linear-gradient(180deg,#2dd4bf,#0f766e)}
+  .profile-chip{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:14px;z-index:35;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.4);max-width:34vmin}
+  .profile-chip .pav{font-size:17px;flex-shrink:0}
+  .profile-chip .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player-bar{position:relative;z-index:3;display:flex;gap:2vmin;justify-content:center;padding:1.2vmin 4vmin 0;flex-shrink:0}
+  .pchip{padding:1.2vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.65);border:1.5px solid rgba(255,255,255,.3);font-size:2.6vmin;font-weight:900;color:rgba(255,255,255,.75)}
+  .pchip.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
+  .avatar-choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .avatar-btn{width:52px;height:52px;font-size:26px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);display:grid;place-items:center}
+  .avatar-btn.sel{border-color:#ffd166;background:rgba(255,209,102,.18)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="arch" aria-hidden="true"></div>
+  <button type="button" class="admin-btn" id="adminBtn" aria-label="Panel Pengaturan" title="Panel Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+
+  <div class="topbar">
+    <div class="level-pill" id="levelPill">Level 1 / 15</div>
+    <div class="score-row">
+      <div class="score-pill" id="scorePill" aria-label="Skor">0</div>
+      <div class="strikes" id="strikesRow" aria-label="Kesalahan">
+        <span class="strike-box" data-strike="0">✗</span>
+        <span class="strike-box" data-strike="1">✗</span>
+        <span class="strike-box" data-strike="2">✗</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="player-bar" id="playerBar" hidden></div>
+
+  <div class="board" id="board" aria-label="Papan jawaban"></div>
+
+  <div class="question-banner">
+    <p id="questionText">…</p>
+  </div>
+
+  <div class="controls">
+    <p class="warn-msg" id="warnMsg" hidden></p>
+    <div class="buzzer-box" id="buzzerBox" hidden>
+      <p class="buzzer-title">BUZZER — KETUK TIM TERCEPAT</p>
+      <div class="buzzer-grid" id="buzzerGrid"></div>
+    </div>
+    <div id="babak2Box" hidden>
+      <div id="babak2Inputs"></div>
+      <button type="button" class="submit-btn" id="babak2Submit" style="width:100%">NILAI SEMUA JAWABAN</button>
+    </div>
+    <div id="babak1Box" hidden>
+      <div class="b1-action-row" id="b1ActionRow">
+        <textarea class="a-field" id="babak1WrongInput" rows="2" placeholder="Grup yang salah, contoh: Grup 4 -20" hidden></textarea>
+        <button type="button" class="submit-btn" id="showAnswersBtn">TAMPILKAN JAWABAN</button>
+      </div>
+    </div>
+    <div class="hint-row">
+      <button type="button" class="hint-btn" id="hintBtn">💡 Hint <span id="hintCost">−10</span></button>
+    </div>
+    <form class="answer-form" id="answerForm" autocomplete="off">
+      <div class="answer-input-wrap">
+        <input class="answer-input" id="answerInput" type="text" placeholder="Ketik jawabanmu di sini…" maxlength="40" aria-label="Kotak jawaban" />
+        <button type="button" class="clear-btn" id="clearBtn" aria-label="Hapus isian">×</button>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Jawab</button>
+    </form>
+  </div>
+
+  <div class="big-x" id="bigX" aria-hidden="true">✗</div>
+
+  <!-- Halaman menu utama -->
+  <div class="overlay-screen menu-screen" id="startScreen">
+    <div class="game-logo">FAMILY 100<span class="small">G E N S O R A</span></div>
+    <div class="babak-pills" id="babakPills">
+      <button type="button" class="bpill active" data-babak="1">Babak 1</button>
+      <button type="button" class="bpill" data-babak="2">Babak 2</button>
+      <button type="button" class="bpill" data-babak="3">Babak 3</button>
+      <button type="button" class="bpill" data-babak="4">Babak 4</button>
+      <button type="button" class="bpill" data-babak="5" disabled>Babak 5</button>
+    </div>
+    <div class="menu-list">
+      <button type="button" class="menu-btn m-red" id="menuMultiBtn"><span class="m-icon">▶</span>MULAI PERMAINAN</button>
+      <a class="menu-btn m-teal" href="../"><span class="m-icon">➜</span>KELUAR GAME</a>
+    </div>
+    <p id="startScoreNote" style="font-size:12px;color:rgba(255,255,255,.65)"></p>
+  </div>
+
+  <!-- Panel akhir ronde -->
+  <div class="overlay-screen" id="endScreen" hidden>
+    <div class="result-panel">
+      <h2 id="endTitle">Semua jawaban ditemukan!</h2>
+      <p id="endText"></p>
+      <div class="gain" id="endGain">+0</div>
+      <p id="endScore"></p>
+      <button type="button" class="big-btn" id="nextBtn">SOAL BERIKUTNYA</button>
+      <button type="button" class="big-btn" id="restartBtn" hidden style="margin-top:10px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)">MAIN LAGI DARI AWAL</button>
+    </div>
+  </div>
+
+  <!-- Halaman klasemen akhir babak -->
+  <div class="overlay-screen" id="standingsScreen" hidden>
+    <div class="game-logo" style="font-size:6.5vmin">BABAK SELESAI<span class="small" id="standingsTitle">BABAK 1</span></div>
+    <div class="standings-list" id="standingsList"></div>
+    <button type="button" class="big-btn" id="standingsBackBtn">KEMBALI KE MENU</button>
+  </div>
+
+  <!-- Multiplayer lokal (2 pemain bergantian di perangkat ini) -->
+  <div class="overlay-screen admin-screen" id="multiScreen" hidden>
+    <div class="admin-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Mulai Permainan</h2>
+        <button type="button" class="big-btn a-ghost" id="multiBack" style="padding:11px 18px;font-size:13px;min-height:44px">← Kembali</button>
+      </div>
+      <div class="admin-panel">
+        <h3>Tim — Babak <span id="multiBabakLabel">1</span></h3>
+        <div id="multiTeamList" class="multi-team-grid"></div>
+        <div class="a-actions"><button type="button" class="big-btn" id="multiStartBtn">MULAI PERMAINAN</button></div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Panel Admin -->
+  <div class="overlay-screen admin-screen" id="adminScreen" hidden>
+    <div class="admin-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Pengaturan</h2>
+        <button type="button" class="big-btn a-ghost" id="adminClose" style="padding:11px 18px;font-size:13px;min-height:44px">← Kembali</button>
+      </div>
+
+      <form class="admin-panel" id="qForm">
+        <h3 id="qFormTitle">Tambah Soal</h3>
+        <div class="babak-pills" id="adminBabakPills" style="justify-content:flex-start;margin-bottom:12px">
+          <button type="button" class="bpill active" data-ab="1">Babak 1</button>
+          <button type="button" class="bpill" data-ab="2">Babak 2</button>
+          <button type="button" class="bpill" data-ab="3">Babak 3</button>
+          <button type="button" class="bpill" data-ab="4">Babak 4</button>
+          <button type="button" class="bpill" data-ab="5" disabled>Babak 5</button>
+        </div>
+        <textarea class="a-field" id="qText" required maxlength="200" placeholder="Pertanyaan survei..."></textarea>
+        <div id="qAnswers"></div>
+        <button type="button" class="a-add" id="qAddAnswer">+ Tambah Jawaban</button>
+        <p class="a-msg" id="qPointsSum" style="color:rgba(255,255,255,.65)"></p>
+        <p class="a-msg err" id="qErr"></p>
+        <div class="a-actions">
+          <button class="big-btn" type="submit" id="qSaveBtn">SIMPAN SOAL</button>
+          <button class="big-btn a-ghost" type="button" id="qCancelEdit" hidden>BATAL EDIT</button>
+        </div>
+      </form>
+
+      <div class="admin-panel">
+        <h3>Daftar Soal (<span id="adminQCount">0</span>)</h3>
+        <div id="adminQList"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Tim — 10 Kelompok</h3>
+        <div id="teamNameInputs"></div>
+        <p class="a-msg" id="teamMsg"></p>
+        <div class="a-actions"><button type="button" class="big-btn" id="saveTeamNamesBtn">SIMPAN NAMA TIM</button></div>
+      </div>
+
+
+      <div class="admin-panel">
+        <h3>Riwayat Permainan (Database)</h3>
+        <div id="historyList"></div>
+        <div class="a-actions"><button type="button" class="big-btn a-ghost" id="clearHistoryBtn">HAPUS RIWAYAT &amp; RESET PROGRES</button></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Permainan</h3>
+        <div class="a-actions">
+          <button type="button" class="big-btn a-ghost" id="resetProgressBtn">RESET SKOR &amp; PROGRES</button>
+        </div>
+        <p class="a-msg" id="adminMsg" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../supabase-config.js"></script>
+<script>
+"use strict";
+/* ================= Family 100 — clone Gensora =================
+   Mekanik: tidak ada huruf acak. Pemain mengetik jawaban di kotak
+   isian; benar -> jawaban terbuka di papan atas + poin;
+   salah -> tanda ✗ besar ala acara TV + strike (3x = ronde selesai).
+   Soal di bawah ini ditulis sendiri untuk clone ini. */
+const QUESTIONS = [
+  { q: "Sebutkan olahan telur yang paling sering dibuat untuk sarapan", a: [["telur ceplok", 40], ["telur dadar", 30], ["telur rebus", 20], ["orak arik", 10]] },
+  { q: "Buah berwarna kuning apa yang sering dibuat jus?", a: [["mangga", 35], ["pisang", 30], ["nanas", 20], ["belimbing", 15]] },
+  { q: "Petugas medis apa yang biasa memakai seragam putih?", a: [["dokter", 40], ["perawat", 35], ["bidan", 15], ["apoteker", 10]] },
+  { q: "Sebutkan bagian wajah yang ditumbuhi bulu dan bisa dicukur", a: [["jenggot", 35], ["kumis", 30], ["alis", 20], ["jambang", 15]] },
+  { q: "Sebutkan jenis kain tradisional Indonesia", a: [["batik", 40], ["songket", 25], ["tenun", 20], ["ulos", 15]] },
+  { q: "Hewan apa yang paling sering dipelihara di rumah?", a: [["kucing", 35], ["anjing", 30], ["ikan", 20], ["burung", 15]] },
+  { q: "Alat apa yang dipakai untuk menulis di papan tulis?", a: [["spidol", 40], ["kapur", 35], ["penghapus", 25]] },
+  { q: "Minuman hangat apa yang dibuat dari daun teh?", a: [["teh manis", 40], ["teh tarik", 25], ["matcha", 20], ["teh jahe", 15]] },
+  { q: "Olahraga raket apa saja yang populer di Indonesia?", a: [["bulu tangkis", 35], ["tenis", 30], ["tenis meja", 25], ["squash", 10]] },
+  { q: "Ruangan rumah apa yang dipakai untuk menerima tamu?", a: [["ruang tamu", 60], ["teras", 25], ["garasi", 15]] },
+  { q: "Transportasi umum apa yang paling sering dipakai di kota besar?", a: [["bus", 35], ["angkot", 25], ["kereta", 20], ["ojek", 20]] },
+  { q: "Buah apa yang kulitnya berduri?", a: [["durian", 55], ["nangka", 25], ["salak", 20]] },
+  { q: "Alat musik tradisional apa yang terbuat dari bambu?", a: [["angklung", 50], ["seruling", 30], ["kentongan", 20]] },
+  { q: "Sebutkan jenis kopi yang terkenal dari Indonesia", a: [["arabika", 35], ["robusta", 30], ["luwak", 20], ["toraja", 15]] },
+  { q: "Makanan khas Padang apa yang paling terkenal?", a: [["rendang", 50], ["dendeng", 20], ["ayam pop", 15], ["gulai", 15]] },
+  { q: "Profesi apa yang bekerja di laut?", a: [["nelayan", 45], ["pelaut", 25], ["penyelam", 15], ["nahkoda", 15]] }
+];
+
+const $ = (id) => document.getElementById(id);
+
+/* Bank soal per babak. Sumber berprioritas: Supabase game_questions >
+   bank-soal.json (hasil konversi dokumen bank soal) > pool lokal admin >
+   QUESTIONS bawaan untuk Babak 1. Babak 5 ditahan (tidak dimainkan). */
+const POOL_KEY = "gensora-family100-pool-v2";
+const LEGACY_POOL_KEY = "gensora-family100-pool-v1";
+const TEAMS_KEY = "gensora-family100-teams-v1";
+const LS_KEY = "gensora-family100-v1";
+const HINT_COST = 10;
+const MAX_STRIKE = 3;
+
+function defaultPoolByBabak() {
+  const by = { 1: [], 2: [], 3: [], 4: [] };
+  by[1] = QUESTIONS.map((q) => ({ q: q.q, a: q.a }));
+  return by;
+}
+function loadPoolByBabak() {
+  try {
+    const p = JSON.parse(localStorage.getItem(POOL_KEY) || "null");
+    if (p && [1, 2, 3, 4].every((b) => Array.isArray(p[b]))) return p;
+  } catch (e) { /* abaikan */ }
+  try {
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_POOL_KEY) || "null");
+    if (Array.isArray(legacy) && legacy.length) {
+      const by = defaultPoolByBabak();
+      by[1] = legacy;
+      return by;
+    }
+  } catch (e) { /* abaikan */ }
+  return defaultPoolByBabak();
+}
+let poolByBabak = loadPoolByBabak();
+let poolDirty = false;
+function savePoolLocal() { try { localStorage.setItem(POOL_KEY, JSON.stringify(poolByBabak)); } catch (e) { /* abaikan */ } }
+function savePool() { savePoolLocal(); } // kompatibilitas pemanggil lama
+
+let selectedBabak = 1;
+try {
+  const b = parseInt(localStorage.getItem("gensora-family100-babak") || "1", 10);
+  if (b >= 1 && b <= 4) selectedBabak = b;
+} catch (e) { /* abaikan */ }
+function persistBabak() { try { localStorage.setItem("gensora-family100-babak", String(selectedBabak)); } catch (e) { /* abaikan */ } }
+function poolOf(b) { return poolByBabak[b] || []; }
+
+function defaultTeams() {
+  return Array.from({ length: 10 }, (_, i) => ({ id: "local-" + (i + 1), name: "Grup " + (i + 1), score: 0, sort: i }));
+}
+function loadTeamsLocal() {
+  try {
+    const t = JSON.parse(localStorage.getItem(TEAMS_KEY) || "null");
+    if (t && Array.isArray(t.teams) && t.teams.length) return t.teams;
+  } catch (e) { /* abaikan */ }
+  return defaultTeams();
+}
+let teams = loadTeamsLocal();
+function saveTeamsLocal() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify({ teams: teams })); } catch (e) { /* abaikan */ } }
+function teamsScoresMap() { const m = {}; teams.forEach((t) => { m[t.id] = t.score || 0; }); return m; }
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function normalize(s) {
+  return String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function loadProgress() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { /* abaikan */ }
+  const babak = (p && p.babak >= 1 && p.babak <= 4) ? p.babak : selectedBabak;
+  const arr = poolByBabak[babak] || [];
+  const score = (p && typeof p.score === "number") ? p.score : 0;
+  if (p && Array.isArray(p.order) && p.order.length === arr.length && Number.isInteger(p.idx)) {
+    return { score: score, babak: babak, order: p.order, idx: p.idx };
+  }
+  return { score: score, babak: babak, order: shuffle(arr.map((_, i) => i)), idx: 0 };
+}
+let progress = loadProgress();
+function saveProgress() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) { /* abaikan */ }
+}
+function validateProgressPools() {
+  const arr = poolByBabak[progress.babak] || [];
+  if (progress.order.length !== arr.length) {
+    progress.order = shuffle(arr.map((_, i) => i));
+    progress.idx = 0;
+    saveProgress();
+  }
+}
+
+/* ================= Supabase game (REST) ================= */
+const SB_URL = (window.GENSORA_SUPABASE_URL || "").replace(/\/+$/, "");
+const SB_KEY = window.GENSORA_SUPABASE_KEY || "";
+const sbEnabled = !!(SB_URL && SB_KEY);
+let sbConnected = false;
+let remoteLoaded = false;
+async function sbFetch(path, opts) {
+  const res = await fetch(SB_URL + "/rest/v1/" + path, Object.assign({
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    }
+  }, opts || {}));
+  if (!res.ok) throw new Error("Supabase " + res.status + " " + path);
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+const sbGet = (path) => sbFetch(path, { method: "GET" });
+const sbPost = (table, row) => sbFetch(table, { method: "POST", body: JSON.stringify(row) });
+async function sbPatch(table, id, patch) {
+  return sbFetch(table + "?id=eq." + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(patch) });
+}
+async function sbDelete(table, id) {
+  const res = await fetch(SB_URL + "/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), {
+    method: "DELETE",
+    headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+  });
+  if (!res.ok) throw new Error("Supabase DELETE " + res.status);
+}
+function toDbAnswers(a) { return (a || []).map(([t, p]) => ({ text: t, points: p })); }
+function fromDbAnswers(a) { if (!Array.isArray(a)) return []; return a.map((x) => [x.text, x.points]); }
+function applyQuestionRows(rows) {
+  if (!Array.isArray(rows)) return;
+  const by = { 1: [], 2: [], 3: [], 4: [] };
+  rows.forEach((r) => { if (r.babak >= 1 && r.babak <= 4) by[r.babak].push({ id: r.id, q: r.question, a: fromDbAnswers(r.answers) }); });
+  [1, 2, 3, 4].forEach((b) => { if (by[b].length) poolByBabak[b] = by[b]; });
+}
+async function fetchBankSoal() {
+  try {
+    const res = await fetch("bank-soal.json");
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) { return null; }
+}
+async function seedQuestionsFromBank() {
+  const bank = await fetchBankSoal();
+  if (!bank) return;
+  const rows = [];
+  [1, 2, 3, 4].forEach((b) => {
+    (bank[b] || []).forEach((q, i) => rows.push({ babak: b, question: q.q, answers: toDbAnswers(q.a), sort: i }));
+  });
+  if (rows.length) await sbPost("game_questions", rows);
+}
+async function loadBankFallback() {
+  const bank = await fetchBankSoal();
+  if (!bank || remoteLoaded) return;
+  [1, 2, 3, 4].forEach((b) => {
+    if (Array.isArray(bank[b]) && bank[b].length) poolByBabak[b] = bank[b];
+  });
+  validateProgressPools();
+  renderTop();
+}
+async function loadGameRemote() {
+  if (!sbEnabled) return false;
+  try {
+    const [tms, qs] = await Promise.all([
+      sbGet("game_teams?select=*&order=sort,created_at"),
+      sbGet("game_questions?select=*&order=babak,sort,created_at")
+    ]);
+    if (Array.isArray(tms) && tms.length === 0) {
+      const rows = await sbPost("game_teams", Array.from({ length: 10 }, (_, i) => ({ name: "Grup " + (i + 1), sort: i })));
+      teams = rows.map((t) => ({ id: t.id, name: t.name, score: 0, sort: t.sort }));
+    } else if (Array.isArray(tms) && tms.length) {
+      teams = tms.map((t) => ({ id: t.id, name: t.name, score: 0, sort: t.sort }));
+    }
+    try {
+      const st = await sbGet("game_state?select=*&id=eq.1");
+      const srow = Array.isArray(st) && st[0];
+      if (srow && srow.scores) {
+        teams.forEach((t) => { if (typeof srow.scores[t.id] === "number") t.score = srow.scores[t.id]; });
+      }
+    } catch (e) { /* abaikan */ }
+    if (Array.isArray(qs) && qs.length === 0) {
+      await seedQuestionsFromBank();
+      const qs2 = await sbGet("game_questions?select=*&order=babak,sort,created_at");
+      applyQuestionRows(qs2);
+    } else if (Array.isArray(qs) && qs.length) {
+      applyQuestionRows(qs);
+    }
+    sbConnected = true;
+    remoteLoaded = true;
+    saveTeamsLocal();
+    validateProgressPools();
+    renderTop();
+    renderAdminListSafe();
+    return true;
+  } catch (e) {
+    sbConnected = false;
+    return false;
+  }
+}
+function renderAdminListSafe() {
+  try { if (typeof renderAdminList === "function") renderAdminList(); } catch (e) { /* abaikan */ }
+}
+function currentQuestionText() {
+  if (round && round.qtxt) return round.qtxt;
+  const q = currentQuestion();
+  return q ? q.q : "";
+}
+let gsChain = Promise.resolve();
+function writeGameState(phase) {
+  const payload = {
+    babak: selectedBabak,
+    question_text: round ? currentQuestionText() : "",
+    revealed: round ? round.answers.filter((a) => a.found).map((a) => ({ text: a.text, points: a.points })) : [],
+    scores: teamsScoresMap(),
+    phase: phase || "playing",
+    updated_at: new Date().toISOString()
+  };
+  if (sbConnected) {
+    // Serialkan: patch tidak boleh tiba terbalik dan menimpa state terbaru.
+    gsChain = gsChain.then(() => sbPatch("game_state", 1, payload).catch(() => {}));
+  }
+}
+
+/* Suara mini via WebAudio (ding benar, buzz salah, fanfare selesai) */
+let audioCtx = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem("gensora-family100-sound") !== "0"; } catch (e) { /* abaikan */ }
+function beep(freq, type, dur, gain, when) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur);
+  } catch (e) { /* audio tidak tersedia */ }
+}
+function soundCorrect() { beep(880, "sine", 0.16, 0.18, 0); beep(1318, "sine", 0.22, 0.16, 0.09); }
+function soundWrong() { beep(150, "sawtooth", 0.38, 0.22, 0); beep(140, "sawtooth", 0.38, 0.18, 0.02); }
+function soundFanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "triangle", 0.28, 0.18, i * 0.12)); }
+
+let round = null; // {qIndex, answers:[{text,points,found,hints}], strikes, roundScore, over}
+let busy = false;
+
+function currentQuestion() { return (poolByBabak[progress.babak] || [])[progress.order[progress.idx]]; }
+
+function renderBoard() {
+  const board = $("board");
+  if (!round) { board.innerHTML = ""; return; }
+  const firstHidden = round.answers.findIndex((a) => !a.found);
+  board.innerHTML = round.answers.map((a, i) => {
+    if (a.found) {
+      return `<div class="ans-row revealed">
+        <span class="ans-text">${esc(a.text)}</span>
+        <span class="ans-points">${a.points}</span>
+      </div>`;
+    }
+    const slots = a.text.toUpperCase().split("").map((ch, ci) => {
+      if (ch === " ") return `<span class="slot gap"></span>`;
+      if (ci < a.hints) return `<span class="slot hint">${esc(ch)}</span>`;
+      return `<span class="slot"></span>`;
+    }).join("");
+    return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}</div>`;
+  }).join("");
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+function renderPlayerBar() {
+  const pb = $("playerBar");
+  if (!pb) return;
+  if (gameMode !== "teams" || !match || selectedBabak === 1) { pb.hidden = true; return; }
+  pb.hidden = false;
+  pb.innerHTML = teams.map((t, i) => {
+    const active = round && round.activeTeam === i;
+    return `<span class="pchip${active ? " active" : ""}">${esc(t.name)}: ${t.score || 0}</span>`;
+  }).join("");
+}
+function renderTop() {
+  $("strikesRow").hidden = gameMode === "teams" && selectedBabak === 1;
+  if (gameMode === "teams" && match) {
+    $("levelPill").textContent = "Babak " + selectedBabak + " · Soal " + (match.pos + 1) + "/" + match.queue.length;
+    const at = round && round.activeTeam !== null && round.activeTeam !== undefined ? round.activeTeam : 0;
+    $("scorePill").textContent = selectedBabak === 1 && round
+      ? round.answers.reduce((s, a) => s + a.points, 0)
+      : (teams[at] ? teams[at].score : 0);
+    renderPlayerBar();
+  } else {
+    $("levelPill").textContent = "Level " + (progress.idx + 1) + " / " + poolOf(progress.babak).length;
+    $("scorePill").textContent = progress.score;
+    const pb = $("playerBar");
+    if (pb) pb.hidden = true;
+  }
+  document.querySelectorAll(".strike-box").forEach((el, i) => {
+    el.classList.toggle("hit", !!round && i < round.strikes);
+  });
+  const hasHidden = !!round && round.answers.some((a) => !a.found);
+  $("hintBtn").disabled = !hasHidden || (round && round.over) ||
+    (gameMode === "teams" && selectedBabak === 3 && !!round && round.activeTeam === null);
+}
+function flashWarn(msg) {
+  const w = $("warnMsg");
+  w.textContent = msg;
+  w.hidden = false;
+  clearTimeout(flashWarn._t);
+  flashWarn._t = setTimeout(() => { w.hidden = true; }, 2200);
+}
+function renderBuzzer() {
+  const grid = $("buzzerGrid");
+  if (!grid || !round) return;
+  grid.innerHTML = teams.map((t, i) => {
+    const locked = round.lockedTeams.has(i);
+    const active = round.activeTeam === i;
+    return `<button type="button" class="buzz-btn${active ? " active" : ""}" data-buzz="${i}" ${locked || round.activeTeam !== null ? "disabled" : ""}>${esc(t.name)}</button>`;
+  }).join("");
+  grid.querySelectorAll("[data-buzz]").forEach((b) => b.addEventListener("click", () => {
+    if (!round || round.over || busy || round.activeTeam !== null) return;
+    round.activeTeam = Number(b.dataset.buzz);
+    $("answerInput").disabled = false;
+    renderBuzzer();
+    renderTop();
+    $("answerInput").focus();
+  }));
+}
+function renderBabak2Inputs() {
+  const wrap = $("babak2Inputs");
+  wrap.innerHTML = teams.map((t, i) => `
+    <div class="b2-row"><label for="b2-${i}">${esc(t.name)}</label><input class="a-field b2-input" id="b2-${i}" data-team="${i}" type="text" maxlength="40" placeholder="Jawaban ${esc(t.name)}" /></div>`).join("");
+}
+function renderBabakControls() {
+  const isTeams = gameMode === "teams";
+  const b = selectedBabak;
+  $("babak2Box").hidden = !(isTeams && b === 2);
+  $("buzzerBox").hidden = !(isTeams && b === 3);
+  $("answerForm").hidden = isTeams && (b === 1 || b === 2);
+  document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2);
+  $("babak1Box").hidden = !(isTeams && b === 1);
+  if (isTeams && b === 1) {
+    $("babak1WrongInput").hidden = true;
+    $("babak1WrongInput").value = "";
+    $("b1ActionRow").classList.remove("has-wrong");
+    $("showAnswersBtn").textContent = "TAMPILKAN JAWABAN";
+  }
+  if (isTeams && b === 2) renderBabak2Inputs();
+  if (isTeams && b === 3) {
+    $("answerInput").disabled = true;
+    renderBuzzer();
+  } else {
+    $("answerInput").disabled = false;
+  }
+}
+const COMPLETED_KEY = "gensora-family100-completed-v1";
+const HISTORY_KEY = "gensora-family100-history-v1";
+let completedBabaks = [];
+try {
+  const c = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
+  if (Array.isArray(c)) completedBabaks = c.filter((n) => n >= 1 && n <= 4);
+} catch (e) { /* abaikan */ }
+function saveCompleted() { try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedBabaks)); } catch (e) { /* abaikan */ } }
+function completeBabak(b) {
+  if (!completedBabaks.includes(b)) completedBabaks.push(b);
+  saveCompleted();
+  renderBabakPills();
+  return [1, 2, 3, 4].every((n) => completedBabaks.includes(n));
+}
+function saveHistory(b) {
+  const rec = {
+    babak: b,
+    scores: teamsScoresMap(),
+    standings: teams.map((t) => ({ name: t.name, score: t.score || 0 })).sort((x, y) => y.score - x.score),
+    created_at: new Date().toISOString()
+  };
+  if (sbConnected) {
+    sbPost("game_history", rec).catch(() => {});
+  } else {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      arr.unshift(Object.assign({ id: uid() }, rec));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, 50)));
+    } catch (e) { /* abaikan */ }
+  }
+}
+function startBabakMatch(b) {
+  selectedBabak = b;
+  persistBabak();
+  renderBabakPills();
+  const arr = poolOf(b);
+  const take = b === 2 ? 6 : b === 3 ? 5 : arr.length;
+  match = { babak: b, queue: shuffle(arr.map((_, i) => i)).slice(0, Math.min(take, arr.length)), pos: 0 };
+  gameMode = "teams";
+  $("multiScreen").hidden = true;
+  $("startScreen").hidden = true;
+  $("endScreen").hidden = true;
+  startRound();
+}
+function startRound() {
+  const isTeams = gameMode === "teams" && match;
+  const q = isTeams ? poolOf(selectedBabak)[match.queue[match.pos]] : currentQuestion();
+  const activeTeam = isTeams
+    ? ((selectedBabak === 2 || selectedBabak === 3) ? null : match.pos % teams.length)
+    : null;
+  round = {
+    qIndex: isTeams ? match.queue[match.pos] : progress.order[progress.idx],
+    answers: q.a.map(([text, points]) => ({ text: text, points: points, found: false, hints: 0 })),
+    strikes: 0,
+    roundScore: 0,
+    over: false,
+    qtxt: q.q,
+    activeTeam: activeTeam,
+    b1Revealed: false,
+    wrongTeams: new Set(),
+    lockedTeams: new Set(),
+    wrongGuesses: new Set(),
+    memberNo: 1,
+    teamGains: null
+  };
+  $("questionText").textContent = q.q;
+  $("answerInput").value = "";
+  $("warnMsg").hidden = true;
+  $("endScreen").hidden = true;
+  renderBoard();
+  renderTop();
+  renderBabakControls();
+  writeGameState("playing");
+  if (!(isTeams && selectedBabak === 3)) $("answerInput").focus();
+}
+let endAutoTimer = null;
+function scheduleAutoNext() {
+  clearTimeout(endAutoTimer);
+  endAutoTimer = setTimeout(() => {
+    if (!$("endScreen").hidden && $("standingsScreen").hidden) $("nextBtn").click();
+  }, 2000);
+}
+function showStandingsPage() {
+  const ranked = teams.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  $("standingsTitle").textContent = "BABAK " + selectedBabak;
+  $("standingsList").innerHTML = ranked.map((t, i) => `
+    <div class="stand-row${i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : ""}">
+      <span class="stand-rank">${i + 1}</span>
+      <span class="stand-name">${esc(t.name)}</span>
+      <span class="stand-score">${t.score || 0}</span>
+    </div>`).join("");
+  $("endScreen").hidden = true;
+  $("standingsScreen").hidden = false;
+  writeGameState("round-end");
+  soundFanfare();
+}
+function finishBabakToMenu() {
+  clearTimeout(endAutoTimer);
+  const cycleDone = completeBabak(selectedBabak);
+  saveHistory(selectedBabak);
+  $("standingsScreen").hidden = true;
+  $("endScreen").hidden = true;
+  $("startScreen").hidden = false;
+  gameMode = "single";
+  match = null;
+  renderTop();
+  if (cycleDone) {
+    completedBabaks = [];
+    saveCompleted();
+    teams.forEach((t) => { t.score = 0; });
+    saveTeamsLocal();
+    writeGameState("idle");
+    renderBabakPills();
+    updateStartNote();
+  }
+}
+$("standingsBackBtn").addEventListener("click", finishBabakToMenu);
+function endRound(reason) {
+  round.over = true;
+  round.answers.forEach((a) => { a.found = true; });
+  renderBoard();
+  renderTop();
+  if (gameMode === "teams" && match) {
+    const lastQ = match.pos >= match.queue.length - 1;
+    const activeName = (round.activeTeam !== null && teams[round.activeTeam]) ? teams[round.activeTeam].name : "Tim";
+    $("endGain").textContent = "+" + round.roundScore;
+    if (lastQ) {
+      showStandingsPage();
+      return;
+    }
+    if (selectedBabak === 1) {
+      const total = round.answers.reduce((s, a) => s + a.points, 0);
+      if (lastQ) {
+        const ranked = teams.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+        $("endTitle").textContent = "Babak 1 Selesai!";
+        $("endText").textContent = "Peringkat akhir: " + ranked.map((t, i) => (i + 1) + ". " + t.name + " (" + (t.score || 0) + ")").join(" · ");
+      } else {
+        const wrongList = teams.filter((t, i) => round.wrongTeams.has(i))
+          .map((t, i) => t.name + " (−" + (round.b1Deductions && round.b1Deductions.get(teams.indexOf(t))) + ")");
+        const rightNames = teams.filter((t, i) => !round.wrongTeams.has(i)).map((t) => t.name);
+        $("endTitle").textContent = "Jawaban Dinilai!";
+        $("endText").textContent = "Benar (+" + total + "): " + (rightNames.join(", ") || "-") +
+          ". Salah: " + (wrongList.join(", ") || "-");
+      }
+      $("endGain").textContent = "+" + total;
+    } else if (selectedBabak === 2 && round.teamGains) {
+      $("endTitle").textContent = lastQ ? "Babak 2 Selesai!" : "Jawaban Dinilai!";
+      $("endText").textContent = round.teamGains.map((g, i) => teams[i].name + " +" + g).join(" · ");
+    } else if (lastQ) {
+      const ranked = teams.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("endTitle").textContent = "Babak " + selectedBabak + " Selesai!";
+      $("endText").textContent = "Peringkat akhir: " + ranked.map((t, i) => (i + 1) + ". " + t.name + " (" + (t.score || 0) + ")").join(" · ");
+    } else if (reason === "strike") {
+      $("endTitle").textContent = "3 Kesalahan — Giliran Selesai!";
+      $("endText").textContent = activeName + " kena 3 strike. Jawaban tersisa dibuka semua.";
+    } else if (reason === "rotate") {
+      $("endTitle").textContent = "Soal Selesai!";
+      $("endText").textContent = round.roundScore > 0
+        ? activeName + " mendapat +" + round.roundScore + " poin."
+        : activeName + " tidak mendapat poin pada soal ini.";
+    } else {
+      $("endTitle").textContent = "Soal Selesai!";
+      $("endText").textContent = activeName + " mendapat +" + round.roundScore + " poin.";
+    }
+    $("endScore").textContent = "Soal " + (match.pos + 1) + " dari " + match.queue.length + " · Babak " + selectedBabak;
+    $("nextBtn").textContent = lastQ ? "KEMBALI KE MENU" : "SOAL BERIKUTNYA";
+    $("nextBtn").hidden = false;
+    $("restartBtn").hidden = true;
+    $("endScreen").hidden = false;
+    scheduleAutoNext();
+    writeGameState("round-end");
+    if (reason !== "strike") soundFanfare();
+    return;
+  }
+  const last = progress.idx >= poolOf(progress.babak).length - 1;
+  $("endTitle").textContent = reason === "strike"
+    ? "3 Kesalahan — Ronde Selesai!"
+    : "Semua Jawaban Ditemukan!";
+  $("endText").textContent = reason === "strike"
+    ? "Tiga tanda ✗. Jawaban yang tersisa sekarang dibuka semua."
+    : "Hebat! Semua jawaban survei berhasil ditemukan.";
+  $("endGain").textContent = "+" + round.roundScore;
+  $("endScore").textContent = "Total skor: " + progress.score;
+  $("nextBtn").textContent = last ? "LIHAT HASIL AKHIR" : "SOAL BERIKUTNYA";
+  $("nextBtn").hidden = false;
+  $("restartBtn").hidden = !last;
+  $("endScreen").hidden = false;
+  scheduleAutoNext();
+  if (reason !== "strike") soundFanfare();
+}
+function nextQuestion() {
+  if (progress.idx >= poolOf(progress.babak).length - 1) {
+    $("endTitle").textContent = "TAMAT — Semua Soal Selesai!";
+    $("endText").textContent = "Kamu sudah melewati semua " + poolOf(progress.babak).length + " soal.";
+    $("endGain").textContent = progress.score;
+    $("endScore").textContent = "Skor akhir";
+    $("nextBtn").hidden = true;
+    $("restartBtn").hidden = false;
+    $("restartBtn").textContent = "MAIN LAGI DARI AWAL";
+    $("endScreen").hidden = false;
+    return;
+  }
+  progress.idx += 1;
+  saveProgress();
+  startRound();
+}
+$("nextBtn").addEventListener("click", () => {
+  clearTimeout(endAutoTimer);
+  if (gameMode === "teams" && match) {
+    if (match.pos >= match.queue.length - 1) {
+      finishBabakToMenu();
+      return;
+    }
+    match.pos += 1;
+    startRound();
+    return;
+  }
+  nextQuestion();
+});
+$("restartBtn").addEventListener("click", () => {
+  clearTimeout(endAutoTimer);
+  if (gameMode === "teams" && match) {
+    startBabakMatch(selectedBabak);
+    return;
+  }
+  progress = { score: 0, babak: selectedBabak, order: shuffle(poolOf(selectedBabak).map((_, i) => i)), idx: 0 };
+  saveProgress();
+  $("nextBtn").hidden = false;
+  $("restartBtn").hidden = true;
+  startRound();
+});
+
+/* Babak 2 — Adu Survei: semua tim menulis, lalu dinilai serentak */
+$("babak2Submit").addEventListener("click", () => {
+  if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 2) return;
+  const gains = new Array(teams.length).fill(0);
+  const claimed = {};
+  document.querySelectorAll("#babak2Inputs .b2-input").forEach((inp) => {
+    const ti = Number(inp.dataset.team);
+    const g = normalize(inp.value);
+    if (!g) return;
+    const ai = round.answers.findIndex((a) => normalize(a.text) === g);
+    if (ai > -1) {
+      gains[ti] += round.answers[ai].points;
+      claimed[ai] = true;
+    }
+  });
+  teams.forEach((t, ti) => { t.score += gains[ti]; });
+  saveTeamsLocal();
+  round.teamGains = gains;
+  round.roundScore = gains.reduce((s, v) => s + v, 0);
+  round.answers.forEach((a, ai) => { if (claimed[ai]) a.found = true; });
+  soundCorrect();
+  renderBoard();
+  renderTop();
+  writeGameState("round-end");
+  setTimeout(() => endRound("clear"), 450);
+});
+
+/* Babak 1 — serentak di papan fisik: tampilkan soal, semua grup menulis,
+   klik TAMPILKAN JAWABAN, tandai grup yang salah di satu kotak, simpan:
+   grup benar +poin penuh soal, grup salah −50. Tanpa isian & tanpa hint. */
+/* Kotak salah Babak 1: satu baris per grup, format "Grup 4 -20".
+   Angka sesudah "-" adalah pengurangan poin grup itu pada soal ini. */
+function parseBabak1Wrong(text) {
+  const deductions = new Map();
+  const unmatched = [];
+  String(text || "").split(/[\n,]+/).forEach((raw) => {
+    const line = raw.replace(/[−–—]/g, "-").trim();
+    if (!line) return;
+    const m = line.match(/^(.*?)\s*-\s*(\d+(?:\.\d+)?)\s*$/);
+    if (!m) { unmatched.push(raw.trim()); return; }
+    const namePart = m[1].trim();
+    const amount = parseFloat(m[2]);
+    let idx = teams.findIndex((t) => normalize(t.name) === normalize(namePart));
+    if (idx < 0) {
+      const num = (namePart.match(/(\d+)\s*$/) || [])[1];
+      if (num) idx = teams.findIndex((t) => (String(t.name).match(/(\d+)\s*$/) || [])[1] === num);
+    }
+    if (idx < 0) { unmatched.push(raw.trim()); return; }
+    deductions.set(idx, (deductions.get(idx) || 0) + amount);
+  });
+  return { deductions: deductions, unmatched: unmatched };
+}
+$("showAnswersBtn").addEventListener("click", () => {
+  if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 1) return;
+  if (!round.b1Revealed) {
+    round.b1Revealed = true;
+    round.answers.forEach((a) => { a.found = true; });
+    renderBoard();
+    renderTop();
+    $("babak1WrongInput").hidden = false;
+    $("b1ActionRow").classList.add("has-wrong");
+    $("showAnswersBtn").textContent = "BERIKUTNYA";
+    $("babak1WrongInput").focus();
+    writeGameState("playing");
+    soundFanfare();
+    return;
+  }
+  const parsed = parseBabak1Wrong($("babak1WrongInput").value);
+  if (parsed.unmatched.length) {
+    flashWarn("Tidak dikenal: " + parsed.unmatched.join(", ") + " — format: Grup 4 -20");
+    return;
+  }
+  const total = round.answers.reduce((s, a) => s + a.points, 0);
+  round.wrongTeams = new Set(parsed.deductions.keys());
+  round.b1Deductions = parsed.deductions;
+  round.b1Unmatched = [];
+  teams.forEach((t, i) => {
+    t.score += parsed.deductions.has(i) ? -parsed.deductions.get(i) : total;
+  });
+  saveTeamsLocal();
+  round.roundScore = total;
+  writeGameState("round-end");
+  endRound("clear");
+});
+
+function showBigX() {
+  const x = $("bigX");
+  x.classList.remove("show");
+  void x.offsetWidth; // paksa animasi ulang
+  x.classList.add("show");
+}
+$("answerForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!round || round.over || busy) return;
+  const guess = normalize($("answerInput").value);
+  if (!guess) return;
+  const isTeams = gameMode === "teams" && match;
+  if (isTeams && selectedBabak === 1) return; // Babak 1 tanpa kotak isian
+  if (isTeams && selectedBabak === 3 && round.activeTeam === null) {
+    flashWarn("Pilih tim yang menekan buzzer dulu!");
+    return;
+  }
+  if (isTeams && selectedBabak === 4) {
+    const dup = round.answers.some((a) => a.found && normalize(a.text) === guess) || round.wrongGuesses.has(guess);
+    if (dup) {
+      flashWarn("Jawaban itu sudah disebutkan tim ini!");
+      $("answerInput").value = "";
+      return;
+    }
+  }
+  const hit = round.answers.find((a) => !a.found && normalize(a.text) === guess);
+  if (hit) {
+    hit.found = true;
+    hit.hints = 0;
+    round.roundScore += hit.points;
+    if (isTeams) {
+      teams[round.activeTeam].score += hit.points;
+      saveTeamsLocal();
+    } else {
+      progress.score += hit.points;
+      saveProgress();
+    }
+    soundCorrect();
+    $("answerInput").value = "";
+    renderBoard();
+    renderTop();
+    writeGameState("playing");
+    const allFound = round.answers.every((a) => a.found);
+    if (allFound) {
+      busy = true;
+      setTimeout(() => { busy = false; endRound("clear"); }, 650);
+    } else if (isTeams && selectedBabak === 1) {
+      busy = true;
+      setTimeout(() => { busy = false; endRound("rotate"); }, 650);
+    } else if (isTeams && selectedBabak === 3) {
+      busy = true;
+      setTimeout(() => { busy = false; endRound("clear"); }, 650);
+    } else if (isTeams && selectedBabak === 4) {
+      round.memberNo += 1;
+      renderTop();
+      $("answerInput").focus();
+    }
+  } else {
+    round.strikes += 1;
+    if (isTeams && selectedBabak === 4) round.wrongGuesses.add(guess);
+    soundWrong();
+    showBigX();
+    const form = $("answerForm");
+    form.classList.remove("shake");
+    void form.offsetWidth;
+    form.classList.add("shake");
+    busy = true;
+    renderTop();
+    setTimeout(() => {
+      busy = false;
+      if (isTeams && selectedBabak === 3) {
+        if (round.activeTeam !== null) round.lockedTeams.add(round.activeTeam);
+        round.activeTeam = null;
+        $("answerInput").value = "";
+        $("answerInput").disabled = true;
+        renderBuzzer();
+        renderTop();
+        writeGameState("playing");
+        if (round.lockedTeams.size >= teams.length) endRound("strike");
+        return;
+      }
+      if (isTeams && selectedBabak === 1) { endRound("rotate"); return; }
+      if (isTeams && selectedBabak === 4) {
+        if (round.strikes >= MAX_STRIKE) { endRound("strike"); return; }
+        round.memberNo += 1;
+        renderTop();
+        $("answerInput").focus();
+        return;
+      }
+      if (round.strikes >= MAX_STRIKE) endRound("strike");
+      else $("answerInput").focus();
+    }, 650);
+  }
+});
+$("clearBtn").addEventListener("click", () => {
+  $("answerInput").value = "";
+  $("answerInput").focus();
+});
+$("hintBtn").addEventListener("click", () => {
+  if (!round || round.over) return;
+  const target = round.answers.find((a) => !a.found);
+  if (!target) return;
+  const letterCount = target.text.replace(/\s/g, "").length;
+  if (target.hints >= letterCount) return;
+  target.hints += 1;
+  if (gameMode === "teams" && match && round.activeTeam !== null) {
+    const pl = teams[round.activeTeam];
+    pl.score = Math.max(0, pl.score - HINT_COST);
+    saveTeamsLocal();
+  } else if (gameMode !== "teams") {
+    progress.score = Math.max(0, progress.score - HINT_COST);
+    saveProgress();
+  }
+  renderBoard();
+  renderTop();
+  $("answerInput").focus();
+});
+
+/* ================= Menu: Multiplayer lokal, Profil, Pengaturan game ================= */
+let gameMode = "single"; // 'single' (latihan) | 'teams' (10 kelompok per babak)
+let match = null;
+function renderBabakPills() {
+  document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
+    const n = Number(b.dataset.babak);
+    b.disabled = n === 5 || completedBabaks.includes(n);
+    b.classList.toggle("active", n === selectedBabak && !completedBabaks.includes(n));
+  });
+  const lbl = $("multiBabakLabel");
+  if (lbl) lbl.textContent = selectedBabak;
+}
+function renderTeamListPanel() {
+  $("multiBabakLabel").textContent = selectedBabak;
+  $("multiTeamList").innerHTML = teams.map((t, i) => `
+    <div class="multi-team-cell">
+      <input class="a-field" data-multiteam="${i}" type="text" maxlength="30" value="${esc(t.name)}" aria-label="Nama tim ${i + 1}" />
+      <span class="tscore">Skor: ${t.score || 0}</span>
+    </div>`).join("");
+}
+async function saveMultiTeamNames() {
+  document.querySelectorAll("[data-multiteam]").forEach((inp) => {
+    const nm = inp.value.trim();
+    if (nm) teams[Number(inp.dataset.multiteam)].name = nm;
+  });
+  saveTeamsLocal();
+  if (sbConnected) {
+    await Promise.all(teams
+      .filter((t) => t.id && !String(t.id).startsWith("local-"))
+      .map((t) => sbPatch("game_teams", t.id, { name: t.name }).catch(() => {})));
+  }
+  writeGameState("idle");
+}
+$("menuMultiBtn").addEventListener("click", () => { renderTeamListPanel(); $("multiScreen").hidden = false; });
+$("multiBack").addEventListener("click", () => { $("multiScreen").hidden = true; });
+$("multiStartBtn").addEventListener("click", async () => {
+  await saveMultiTeamNames();
+  startBabakMatch(selectedBabak);
+});
+document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
+  if (b.disabled) return;
+  b.addEventListener("click", () => {
+    selectedBabak = Number(b.dataset.babak);
+    persistBabak();
+    renderBabakPills();
+  });
+});
+
+/* ================= Panel Pengaturan (soal, tim, progres) =================
+   Aplikasi ini dioperasikan admin di perangkat ini saja (terhubung
+   ke proyektor) — tanpa login/peran peserta. */
+const AUTH_KEY = "gensora-family100-auth-v1";
+const ADMIN_SESS = "gensora-family100-admin";
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+let editingIndex = -1;
+let editingAnswers = [];
+function defaultAnswerRows() {
+  return [{ text: "", points: "10" }, { text: "", points: "10" }, { text: "", points: "10" }, { text: "", points: "10" }];
+}
+function setQErr(msg) { const el = $("qErr"); el.textContent = msg || ""; el.className = "a-msg err"; }
+function updatePointsSum() {
+  const sum = editingAnswers.reduce((t, r) => t + (parseInt(r.points, 10) || 0), 0);
+  $("qPointsSum").textContent = "Total poin jawaban terisi: " + sum + (sum === 100 ? " ✓" : " (sebaiknya 100)");
+}
+function renderQFormAnswers() {
+  const wrap = $("qAnswers");
+  wrap.innerHTML = editingAnswers.map((r, i) => `
+    <div class="a-row">
+      <input class="a-field q-ans-text" data-i="${i}" type="text" placeholder="Jawaban ${i + 1}" maxlength="40" value="${esc(r.text)}" />
+      <input class="a-field q-ans-points" data-i="${i}" type="number" min="1" max="100" placeholder="Poin" value="${esc(r.points)}" />
+      <button type="button" class="a-del" data-delans="${i}" aria-label="Hapus jawaban">×</button>
+    </div>`).join("");
+  wrap.querySelectorAll(".q-ans-text").forEach((inp) => inp.addEventListener("input", () => { editingAnswers[Number(inp.dataset.i)].text = inp.value; updatePointsSum(); }));
+  wrap.querySelectorAll(".q-ans-points").forEach((inp) => inp.addEventListener("input", () => { editingAnswers[Number(inp.dataset.i)].points = inp.value; updatePointsSum(); }));
+  wrap.querySelectorAll("[data-delans]").forEach((btn) => btn.addEventListener("click", () => {
+    if (editingAnswers.length <= 2) { setQErr("Minimal 2 jawaban."); return; }
+    editingAnswers.splice(Number(btn.dataset.delans), 1);
+    renderQFormAnswers();
+  }));
+  updatePointsSum();
+}
+function resetQForm() {
+  editingIndex = -1;
+  editingAnswers = defaultAnswerRows();
+  $("qText").value = "";
+  $("qFormTitle").textContent = "Tambah Soal";
+  $("qSaveBtn").textContent = "SIMPAN SOAL";
+  $("qCancelEdit").hidden = true;
+  setQErr("");
+  renderQFormAnswers();
+}
+let adminBabak = selectedBabak;
+function renderAdminBabakPills() {
+  document.querySelectorAll("#adminBabakPills .bpill[data-ab]").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.ab) === adminBabak);
+  });
+}
+document.querySelectorAll("#adminBabakPills .bpill[data-ab]").forEach((b) => {
+  if (b.disabled) return;
+  b.addEventListener("click", () => { adminBabak = Number(b.dataset.ab); renderAdminBabakPills(); resetQForm(); renderAdminList(); });
+});
+function renderTeamInputs() {
+  $("teamNameInputs").innerHTML = teams.map((t, i) => `
+    <div class="a-row">
+      <input class="a-field" data-teamname="${i}" type="text" maxlength="30" value="${esc(t.name)}" aria-label="Nama tim ${i + 1}" />
+      <span class="a-field" style="width:84px;flex-shrink:0;text-align:center;margin-bottom:0;display:grid;place-items:center">${t.score || 0}</span>
+    </div>`).join("");
+}
+$("saveTeamNamesBtn").addEventListener("click", async () => {
+  document.querySelectorAll("[data-teamname]").forEach((inp) => {
+    const nm = inp.value.trim();
+    if (nm) teams[Number(inp.dataset.teamname)].name = nm;
+  });
+  saveTeamsLocal();
+  if (sbConnected) {
+    await Promise.all(teams
+      .filter((t) => t.id && !String(t.id).startsWith("local-"))
+      .map((t) => sbPatch("game_teams", t.id, { name: t.name }).catch(() => {})));
+  }
+  writeGameState("idle");
+  const m = $("teamMsg");
+  m.textContent = "Nama tim tersimpan ✓";
+  m.className = "a-msg ok";
+  renderTeamInputs();
+  renderTop();
+});
+function renderAdminList() {
+  $("adminQCount").textContent = poolOf(adminBabak).length;
+  $("adminQList").innerHTML = poolOf(adminBabak).map((q, i) => `
+    <div class="q-item">
+      <div class="q-main">
+        <p class="q-title">${i + 1}. ${esc(q.q)}</p>
+        <p class="q-ans">${q.a.map(([t, p]) => esc(t) + " (" + esc(p) + ")").join(" · ")}</p>
+      </div>
+      <div class="q-act">
+        <button type="button" data-editq="${i}">Ubah</button>
+        <button type="button" class="del" data-delq="${i}">Hapus</button>
+      </div>
+    </div>`).join("") || `<p class="a-msg">Belum ada soal.</p>`;
+  $("adminQList").querySelectorAll("[data-editq]").forEach((btn) => btn.addEventListener("click", () => {
+    const i = Number(btn.dataset.editq);
+    editingIndex = i;
+    $("qText").value = poolOf(adminBabak)[i].q;
+    editingAnswers = poolOf(adminBabak)[i].a.map(([t, p]) => ({ text: t, points: String(p) }));
+    $("qFormTitle").textContent = "Ubah Soal #" + (i + 1);
+    $("qSaveBtn").textContent = "SIMPAN PERUBAHAN";
+    $("qCancelEdit").hidden = false;
+    setQErr("");
+    renderQFormAnswers();
+    $("adminScreen").scrollTop = 0;
+  }));
+  $("adminQList").querySelectorAll("[data-delq]").forEach((btn) => btn.addEventListener("click", async () => {
+    const i = Number(btn.dataset.delq);
+    const arr = poolOf(adminBabak);
+    if (!confirm("Hapus soal #" + (i + 1) + "?\n" + arr[i].q)) return;
+    const item = arr[i];
+    if (sbConnected && item && item.id) { try { await sbDelete("game_questions", item.id); } catch (e) { /* abaikan */ } }
+    arr.splice(i, 1);
+    poolDirty = true;
+    savePoolLocal();
+    if (editingIndex === i) resetQForm();
+    renderAdminList();
+  }));
+}
+async function renderHistoryList() {
+  let items = [];
+  if (sbConnected) {
+    try {
+      const rows = await sbGet("game_history?select=*&order=created_at.desc&limit=30");
+      items = (rows || []).map((r) => ({ id: r.id, babak: r.babak, standings: r.standings || [], ts: r.created_at }));
+    } catch (e) { items = []; }
+  }
+  if (!items.length && !sbConnected) {
+    try { items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { items = []; }
+  }
+  $("historyList").innerHTML = items.length ? items.map((h) => {
+    const top = h.standings && h.standings[0] ? h.standings[0].name + " (" + h.standings[0].score + ")" : "-";
+    return `<div class="q-item"><div class="q-main"><p class="q-title">Babak ${h.babak} — ${esc(top)}</p><p class="q-ans">${esc(fmtTime(Date.parse(h.ts) || Date.now()))}</p></div><div class="q-act"><button type="button" class="del" data-delhist="${esc(h.id)}">Hapus</button></div></div>`;
+  }).join("") : `<p class="a-msg">Belum ada riwayat.</p>`;
+  $("historyList").querySelectorAll("[data-delhist]").forEach((btn) => btn.addEventListener("click", async () => {
+    const hid = btn.dataset.delhist;
+    if (sbConnected && hid) { try { await sbDelete("game_history", hid); } catch (e) { /* abaikan */ } }
+    else {
+      try {
+        const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.filter((x) => String(x.id) !== String(hid))));
+      } catch (e) { /* abaikan */ }
+    }
+    renderHistoryList();
+  }));
+}
+$("clearHistoryBtn").addEventListener("click", async () => {
+  if (!confirm("Hapus semua riwayat DAN reset progres?\nSkor semua grup kembali 0 dan semua babak terbuka lagi untuk diulang dari Babak 1.")) return;
+  if (sbConnected) {
+    try {
+      const res = await fetch(SB_URL + "/rest/v1/game_history?id=not.is.null", {
+        method: "DELETE",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+      });
+      if (!res.ok) throw new Error("delete " + res.status);
+    } catch (e) { /* abaikan */ }
+  } else {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) { /* abaikan */ }
+  }
+  // Reset total: kunci babak selesai dibuka, skor grup & progres kembali 0
+  completedBabaks = [];
+  saveCompleted();
+  teams.forEach((t) => { t.score = 0; });
+  saveTeamsLocal();
+  progress = { score: 0, babak: selectedBabak, order: shuffle(poolOf(selectedBabak).map((_, i) => i)), idx: 0 };
+  saveProgress();
+  writeGameState("idle");
+  renderBabakPills();
+  renderTeamInputs();
+  renderTop();
+  updateStartNote();
+  if (gameMode === "teams" && match) startBabakMatch(selectedBabak);
+  renderHistoryList();
+});
+function openAdminPanel() {
+  adminBabak = selectedBabak;
+  renderAdminBabakPills();
+  renderAdminList();
+  renderTeamInputs();
+  renderHistoryList();
+  if (editingIndex < 0) resetQForm();
+  $("adminScreen").hidden = false;
+}
+$("adminBtn").addEventListener("click", () => { openAdminPanel(); });
+$("adminClose").addEventListener("click", () => {
+  $("adminScreen").hidden = true;
+  if (poolDirty) {
+    poolDirty = false;
+    progress = { score: progress.score, babak: progress.babak, order: shuffle(poolOf(progress.babak).map((_, i) => i)), idx: 0 };
+    saveProgress();
+    if (gameMode === "teams" && match) startBabakMatch(selectedBabak);
+    else if ($("startScreen").hidden) startRound();
+    else updateStartNote();
+  }
+});
+$("qAddAnswer").addEventListener("click", () => {
+  editingAnswers.push({ text: "", points: "10" });
+  renderQFormAnswers();
+});
+$("qCancelEdit").addEventListener("click", resetQForm);
+$("qForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = $("qText").value.trim();
+  const answers = editingAnswers
+    .map((r) => [String(r.text).trim(), parseInt(r.points, 10) || 0])
+    .filter(([t, p]) => t && p > 0);
+  if (!q) { setQErr("Pertanyaan belum diisi."); return; }
+  if (answers.length < 2) { setQErr("Minimal 2 jawaban berisi teks dan poin."); return; }
+  const wasEdit = editingIndex >= 0;
+  const arr = poolOf(adminBabak);
+  const item = { q: q, a: answers };
+  if (sbConnected) {
+    try {
+      if (wasEdit && arr[editingIndex] && arr[editingIndex].id) {
+        await sbPatch("game_questions", arr[editingIndex].id, { question: q, answers: toDbAnswers(answers) });
+        item.id = arr[editingIndex].id;
+      } else {
+        const rows = await sbPost("game_questions", { babak: adminBabak, question: q, answers: toDbAnswers(answers), sort: arr.length });
+        if (rows && rows[0]) item.id = rows[0].id;
+      }
+    } catch (err) { /* simpan lokal saja */ }
+  }
+  if (wasEdit) arr[editingIndex] = item;
+  else arr.push(item);
+  poolDirty = true;
+  savePoolLocal();
+  resetQForm();
+  renderAdminList();
+  const msg = $("adminMsg");
+  msg.textContent = wasEdit ? "Perubahan soal tersimpan. Berlaku setelah panel ditutup." : "Soal ditambahkan. Berlaku setelah panel ditutup.";
+  msg.className = "a-msg ok";
+});
+$("resetProgressBtn").addEventListener("click", () => {
+  if (!confirm("Reset skor & progres permainan dari awal?")) return;
+  progress = { score: 0, babak: progress.babak, order: shuffle(poolOf(progress.babak).map((_, i) => i)), idx: 0 };
+  saveProgress();
+  const msg = $("adminMsg");
+  msg.textContent = "Progres direset. Berlaku setelah panel ditutup.";
+  msg.className = "a-msg ok";
+});
+function updateStartNote() {
+  $("startScoreNote").textContent = progress.score > 0
+    ? "Skor tersimpan: " + progress.score + " · Level " + (progress.idx + 1) + " dari " + poolOf(progress.babak).length
+    : "";
+}
+
+/* Debug kecil untuk pengujian otomatis */
+window.__fam100 = {
+  getState: () => ({
+    idx: progress.idx, score: progress.score, strikes: round ? round.strikes : null,
+    found: round ? round.answers.filter((a) => a.found).length : null,
+    over: round ? round.over : null,
+    question: round ? ((gameMode === "teams" && match) ? poolOf(selectedBabak)[match.queue[match.pos]].q : currentQuestion().q) : null,
+    answers: round ? round.answers.map((a) => a.text) : [],
+    mode: gameMode, babak: selectedBabak,
+    teams: teams.map((t) => ({ name: t.name, score: t.score || 0 })),
+    activeTeam: round ? round.activeTeam : null,
+    poolCounts: [1, 2, 3, 4].map((b) => (poolByBabak[b] || []).length),
+    sbConnected: sbConnected
+  })
+};
+
+updateStartNote();
+renderBabakPills();
+renderTop();
+loadBankFallback();
+loadGameRemote();
+</script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+{
+ "1": [
+  {
+   "q": "Apa saja isi Tri Sukses Generus?",
+   "a": [
+    [
+     "Akhlaqul Karimah",
+     40
+    ],
+    [
+     "Alim dan Faqih",
+     35
+    ],
+    [
+     "Mandiri",
+     25
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 5 Rukun Islam!",
+   "a": [
+    [
+     "Syahadat",
+     25
+    ],
+    [
+     "Salat",
+     25
+    ],
+    [
+     "Zakat",
+     20
+    ],
+    [
+     "Puasa Ramadan",
+     15
+    ],
+    [
+     "Haji bagi yang mampu",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 4 Tali Keimanan!",
+   "a": [
+    [
+     "Bersyukur",
+     30
+    ],
+    [
+     "Mempersungguh",
+     25
+    ],
+    [
+     "Mengagungkan",
+     25
+    ],
+    [
+     "Berdoa",
+     20
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 3 Prinsip Kerja!",
+   "a": [
+    [
+     "Benar",
+     40
+    ],
+    [
+     "Kurup",
+     35
+    ],
+    [
+     "Janji",
+     25
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 6 Rukun Iman!",
+   "a": [
+    [
+     "Iman kepada Allah",
+     20
+    ],
+    [
+     "Malaikat",
+     18
+    ],
+    [
+     "Kitab-kitab",
+     17
+    ],
+    [
+     "Rasul-rasul",
+     17
+    ],
+    [
+     "Hari akhir",
+     15
+    ],
+    [
+     "Qada dan qadar",
+     13
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 4 istri nabi muhammad",
+   "a": [
+    [
+     "Shiti khodijah",
+     25
+    ],
+    [
+     "Aisyah",
+     20
+    ],
+    [
+     "Sawdah",
+     20
+    ],
+    [
+     "Hafsoh",
+     20
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan dua mukzizat nabi sulaiman ?",
+   "a": [
+    [
+     "Memahami Bahasa hewan",
+     50
+    ],
+    [
+     "Menundukan jin dan setan",
+     50
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan beberapa kitab Allah dan nabi penerimanya!",
+   "a": [
+    [
+     "Al-Quran Nabi Muhammad",
+     40
+    ],
+    [
+     "Taurat Nabi Musa",
+     25
+    ],
+    [
+     "InjilNabi Isa",
+     20
+    ],
+    [
+     "Zabur Nabi Dawud",
+     15
+    ]
+   ]
+  }
+ ],
+ "2": [
+  {
+   "q": "Sebutkan 6 Thobiat Luhur!",
+   "a": [
+    [
+     "Rukun",
+     20
+    ],
+    [
+     "Kompak",
+     18
+    ],
+    [
+     "Kerja Sama yang Baik",
+     17
+    ],
+    [
+     "Jujur",
+     16
+    ],
+    [
+     "Amanah",
+     15
+    ],
+    [
+     "Mujhid Muzhid",
+     14
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 4 Roda Berputar!",
+   "a": [
+    [
+     "Yang kuat membantu yang lemah",
+     30
+    ],
+    [
+     "Yang bisa membantu yang tidak bisa",
+     25
+    ],
+    [
+     "Yang ingat mengingatkan yang lupa",
+     25
+    ],
+    [
+     "Yang salah dinasihati agar mau bertaubat",
+     20
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 5 syarat kerukunan dan kekompakan!",
+   "a": [
+    [
+     "Bicara yang baik dan benar",
+     25
+    ],
+    [
+     "Jujur, bisa dipercaya, dan saling mempercayai",
+     20
+    ],
+    [
+     "Sabar, keporo ngalah",
+     20
+    ],
+    [
+     "Tidak merusak sesama",
+     20
+    ],
+    [
+     "Saling memperhatikan dan menjaga perasaan",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 4 Maqodirulloh!",
+   "a": [
+    [
+     "Mendapat nikmat: bersyukur",
+     25
+    ],
+    [
+     "Mendapat musibah: istirja’",
+     25
+    ],
+    [
+     "Mendapat cobaan: sabar",
+     25
+    ],
+    [
+     "Melakukan kesalahan: bertaubat",
+     25
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan nabi dan rasul yang termasuk Ulul Azmi!",
+   "a": [
+    [
+     "Nabi Muhammad",
+     30
+    ],
+    [
+     "Nabi Ibrahim",
+     25
+    ],
+    [
+     "Nabi Musa",
+     20
+    ],
+    [
+     "Nabi Isa",
+     15
+    ],
+    [
+     "Nabi Nuh",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan Kholifah Rasyidin!",
+   "a": [
+    [
+     "Abu Bakar Ash-Shiddiq",
+     30
+    ],
+    [
+     "Umar bin Khattab",
+     25
+    ],
+    [
+     "Utsman bin Affan",
+     25
+    ],
+    [
+     "Ali bin Abi Thalib",
+     20
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 10 malaikat yang dikenal dalam pelajaran agama Islam!",
+   "a": [
+    [
+     "Jibril",
+     20
+    ],
+    [
+     "Mikail",
+     15
+    ],
+    [
+     "Israfil",
+     15
+    ],
+    [
+     "Izrail",
+     10
+    ],
+    [
+     "Munkar",
+     10
+    ],
+    [
+     "Nankir",
+     10
+    ],
+    [
+     "Raqib",
+     5
+    ],
+    [
+     "Atid",
+     5
+    ],
+    [
+     "Malik",
+     5
+    ],
+    [
+     "Ridwan",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan 4 bulan haram dalam kalender Hijriah!",
+   "a": [
+    [
+     "Muharram",
+     25
+    ],
+    [
+     "Rajab",
+     25
+    ],
+    [
+     "Dzulqa’dah",
+     25
+    ],
+    [
+     "Dzulhijjah",
+     25
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan beberapa salat sunah!",
+   "a": [
+    [
+     "Tahajud",
+     25
+    ],
+    [
+     "Duha",
+     20
+    ],
+    [
+     "Witir",
+     15
+    ],
+    [
+     "Tarawih",
+     15
+    ],
+    [
+     "Rawatib",
+     10
+    ],
+    [
+     "Istikharah",
+     8
+    ],
+    [
+     "Tahiyatul Masjid",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan lima golongan penerima zakat!",
+   "a": [
+    [
+     "Fakir",
+     25
+    ],
+    [
+     "Miskin",
+     25
+    ],
+    [
+     "Amil",
+     20
+    ],
+    [
+     "Orang yg keberatan hutang",
+     15
+    ],
+    [
+     "Ibnu sabil",
+     15
+    ]
+   ]
+  }
+ ],
+ "3": [
+  {
+   "q": "Apa asalan paling sering dikatakan Ketika telat?",
+   "a": [
+    [
+     "Ketiduran",
+     50
+    ],
+    [
+     "Lupa",
+     25
+    ],
+    [
+     "Ada urusan mendadak",
+     15
+    ],
+    [
+     "Nunggu hujan",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Apa yang sering orang lakukan Ketika sedang nyetir motor?",
+   "a": [
+    [
+     "Nyanyi",
+     40
+    ],
+    [
+     "Ngobrol",
+     25
+    ],
+    [
+     "Dzikir",
+     20
+    ],
+    [
+     "Diam",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Apa yang paling dipikirkan oleh generus zaman sekarang?",
+   "a": [
+    [
+     "Masa depan / karir",
+     50
+    ],
+    [
+     "Jodoh",
+     30
+    ],
+    [
+     "Healing / travelling",
+     20
+    ],
+    [
+     "Gaya atau life style",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Apa yang paling ditakuti generus zaman sekarang?",
+   "a": [
+    [
+     "Drum",
+     35
+    ],
+    [
+     "Bedug",
+     30
+    ],
+    [
+     "Gong",
+     20
+    ],
+    [
+     "Kasur",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Hewan apa yang sering datang kerumah tanpa diundang?",
+   "a": [
+    [
+     "nyamuk",
+     30
+    ],
+    [
+     "semut",
+     20
+    ],
+    [
+     "cicak",
+     15
+    ],
+    [
+     "kecoa",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Kalau HP bisa bicara, apa yang paling mungkin dikeluhkan?",
+   "a": [
+    [
+     "Jangan dipakai terus!",
+     30
+    ],
+    [
+     "Cas baterai saya!",
+     25
+    ],
+    [
+     "Memori penuh!",
+     20
+    ],
+    [
+     "Jangan jatuhkan saya!",
+     15
+    ],
+    [
+     "Tolong hapus foto mantan!",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan alasan seseorang tiba-tiba keluar dari grup WhatsApp!",
+   "a": [
+    [
+     "Terlalu banyak notifikasi",
+     30
+    ],
+    [
+     "Tidak suka anggota grup",
+     25
+    ],
+    [
+     "Salah masuk grup",
+     20
+    ],
+    [
+     "Grup terlalu berisik",
+     15
+    ],
+    [
+     "Sedang mencari ketenangan hidup",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Kalau bisa menghilangkan satu kebiasaan buruk, apa yang paling banyak dipilih?",
+   "a": [
+    [
+     "Malas",
+     30
+    ],
+    [
+     "Pelit",
+     25
+    ],
+    [
+     "Boros",
+     20
+    ],
+    [
+     "Begadang",
+     15
+    ],
+    [
+     "Overthinking",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Apa yang biasanya dilakukan ketika melihat seseorang terpeleset?",
+   "a": [
+    [
+     "Menolong",
+     35
+    ],
+    [
+     "Tertawa",
+     30
+    ],
+    [
+     "Kaget",
+     20
+    ],
+    [
+     "Bertanya apakah tidak apa-apa",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Hal apa yang terpikirkan jika sesorang mempunyai banya uang?",
+   "a": [
+    [
+     "Shodaqoh",
+     30
+    ],
+    [
+     "shoping",
+     25
+    ],
+    [
+     "menabung",
+     20
+    ],
+    [
+     "Mentraktir keluarga, teman dll",
+     15
+    ],
+    [
+     "Membayar hutang",
+     10
+    ]
+   ]
+  }
+ ],
+ "4": [
+  {
+   "q": "Sebutkan minuman paling sering dipesan diwarung / cafe",
+   "a": [
+    [
+     "es teh",
+     25
+    ],
+    [
+     "kopi",
+     20
+    ],
+    [
+     "es jeruk",
+     15
+    ],
+    [
+     "air mineral",
+     10
+    ],
+    [
+     "susu",
+     8
+    ],
+    [
+     "coklat",
+     7
+    ],
+    [
+     "jus buah",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan beberapa peperangan yang terjadi pada masa Nabi Muhammad!",
+   "a": [
+    [
+     "Perang Badar",
+     35
+    ],
+    [
+     "Perang Uhud",
+     25
+    ],
+    [
+     "Perang Khandaq/Ahzab",
+     20
+    ],
+    [
+     "Perang Hunain",
+     12
+    ],
+    [
+     "Perang Tabuk",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan tiga masjid yang memiliki keutamaan khusus dalam Islam!",
+   "a": [
+    [
+     "Masjidil Haram",
+     40
+    ],
+    [
+     "Masjid Nabawi",
+     35
+    ],
+    [
+     "Masjid Al-Aqsa",
+     25
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan cita-cita / profesi idola anak-anak zaman sekarang?",
+   "a": [
+    [
+     "Content creator & youtuber",
+     25
+    ],
+    [
+     "Pengusaha",
+     20
+    ],
+    [
+     "Artis",
+     15
+    ],
+    [
+     "guru",
+     15
+    ],
+    [
+     "dokter",
+     10
+    ],
+    [
+     "polisi / tentara",
+     8
+    ],
+    [
+     "pilot",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "Apa yang ada didalam tas ibu-ibu selain dompet dan hp?",
+   "a": [
+    [
+     "Alat makeup",
+     40
+    ],
+    [
+     "Tisu",
+     25
+    ],
+    [
+     "Kaca",
+     20
+    ],
+    [
+     "Minyak kayu putih",
+     15
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan hal yang membuat seseorang mendadak rajin!",
+   "a": [
+    [
+     "Ada ujian",
+     30
+    ],
+    [
+     "Ada deadline",
+     25
+    ],
+    [
+     "Ada hadiah",
+     20
+    ],
+    [
+     "Diawasi orang tua",
+     15
+    ],
+    [
+     "Ada gebetan",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "Sebutkan alasan seseorang membuka TikTok!",
+   "a": [
+    [
+     "Mencari hiburan",
+     30
+    ],
+    [
+     "Mengikuti tren",
+     25
+    ],
+    [
+     "Melihat video lucu",
+     20
+    ],
+    [
+     "Mencari tutorial",
+     15
+    ],
+    [
+     "Awalnya cuma 5 menit, ternyata 3 jam",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "sebutkan kebiasaan orang Indonesia Ketika mati lampu?",
+   "a": [
+    [
+     "Menyalakan lampu / lilin",
+     30
+    ],
+    [
+     "Keluar rumah / duduk diteras",
+     25
+    ],
+    [
+     "Tidur",
+     20
+    ],
+    [
+     "Kipas-kipas",
+     15
+    ],
+    [
+     "Update status mati lampu",
+     10
+    ]
+   ]
+  }
+ ]
+}

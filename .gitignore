@@ -1,0 +1,8 @@
+# Artefak analisis lokal — tidak ikut repo/deploy
+family100-apk/
+family100-analysis/
+
+.vercel/
+node_modules/
+.DS_Store
+Thumbs.db

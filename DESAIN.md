@@ -1,0 +1,119 @@
+# Rancangan Gensora + Family 100 — Babak, Tim, Akun, dan Proyektor
+
+Dokumen desain sebelum implementasi. Sumber kebenaran:
+`rd family 100.docx` (rundown acara 60 menit, 5 babak) dan
+`Rd+bank soal gensora.docx` (bank soal per babak). Keputusan yang
+mengunci rancangan ini: **10 kelompok**, **Babak 5 ditahan** (masih
+revisi), akun untuk **Admin**, **Peserta**, dan **Layar Proyektor**.
+
+## 1. Peran dan akses
+
+| Fitur | Guest/Peserta | Admin | Proyektor |
+|---|:-:|:-:|:-:|
+| Dashboard: lihat Info/Anon/Kesan | ✓ | ✓ | — |
+| Dashboard: kirim Anon/Kesan, ♥/★ | ✓ | ✓ | — |
+| Dashboard: Pengaturan visibilitas tab | — | ✓ | — |
+| Dashboard: edit Rundown, hapus Anon/Kesan, reset data | — | ✓ | — |
+| Game: main single-player (latihan) | ✓ | ✓ | — |
+| Game: mode tim per babak (Babak 1–4) | ✓ | ✓ | — |
+| Game: Panel Admin (kelola soal, nama tim, reset progres) | — | ✓ | — |
+| Layar Proyektor (papan skor + soal berjalan) | — | ✓ | ✓ |
+| Ubah data soal/tim/skor di Supabase | — | ✓ (UI) | — |
+
+- Default membuka aplikasi = **Peserta** (tanpa login pun bisa melihat & bermain).
+- Login memakai tabel `app_accounts` di Supabase (berlaku di semua perangkat):
+  `admin` / `admin123` (Admin), `proyektor` / `proyektor123` (Proyektor),
+  `peserta` / `peserta123` (Peserta). Password diverifikasi sebagai
+  SHA-256(`salt:password`) di client; sesi disimpan di `localStorage`.
+- Bila database belum siap (schema belum dijalankan / jaringan putus),
+  fallback lokal dipertahankan: di dashboard, `admin`/`admin123` tetap
+  bisa masuk sebagai Admin; di game, login admin lokal lama tetap jalan.
+- Mode Admin/Peserta lama yang murni saklar perangkat digantikan sesi akun ini.
+
+## 2. Skema database tambahan (`schema-game.sql`)
+
+Schema v1 (`schema.sql`) ditambah — semua idempotent, aman dijalankan ulang,
+termasuk **GRANT untuk role `anon`/`authenticated`** pada tabel v1
+(tanpa grant, query anon kena 401 permission denied):
+
+- `app_accounts` (id, username unique, display_name, role, salt, pass_hash)
+  — seed 3 akun di atas.
+- `game_questions` (id, babak 1–5, question, answers jsonb
+  `[{text,points}]`, sort) — Babak 5 disiapkan kosong/arsip, tidak dipakai.
+- `game_teams` (id, name, sort) — seed **10 kelompok**: Kelompok 1–10.
+- `game_state` (id=1: babak, question_text, revealed jsonb
+  `[{text,points}]`, scores jsonb `{teamId: total}`, phase) — dikirim
+  game setiap kejadian skor/jawaban, dibaca layar proyektor (polling 5 detik).
+
+Seed soal/tim dari frontend saat pertama tersambung dan tabel kosong:
+soal dari `family100/bank-soal.json` (hasil konversi dokumen bank soal:
+Babak 1 = 8, Babak 2 = 10, Babak 3 = 10, Babak 4 = 8 soal), tim dari
+10 kelompok bawaan. Total poin soal dibiarkan apa adanya dari dokumen
+(termasuk Babak 1 soal ke-6 = 85, Babak 3 soal ke-3 = 110 & ke-5 = 75,
+Babak 4 soal ke-1 = 90) — admin bisa memperbaikinya di Panel Admin.
+
+## 3. Mode permainan (Babak 1–4; Babak 5 ditahan)
+
+Sumber aturan: `rd family 100.docx`. Adaptasi digital satu perangkat +
+proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
+
+- **Babak 1 — Pemanasan (serentak offline)**: kedelapan soal dimainkan.
+  Layar hanya menampilkan soal (tanpa nama grup, tanpa kotak isian,
+  tanpa Hint); semua grup menulis jawaban di papan fisik masing-masing.
+  Operator menekan **Tampilkan Jawaban** (jawaban langsung tersimpan ke
+  `game_state` untuk proyektor), lalu mengisi **satu kotak isian grup
+  yang salah** — satu baris per grup, format `Grup 4 -20` — supaya
+  pengurangan poin pas per jawaban yang salah. Grup yang tidak tertulis
+  salah mendapat **poin penuh soal itu**. Setelah soal ke-8 tampil
+  klasemen semua grup urut tertinggi, lalu kembali ke menu utama
+  dengan skor terbawa ke babak berikutnya. Tombol babak yang sudah
+  selesai meredup/nonaktif sampai satu siklus babak selesai (baru
+  bisa diulang). Tiap babak selesai dicatat ke `game_history`
+  (riwayat database, bisa dihapus dari Panel Pengaturan).
+- **Babak 2 — Adu Survei**: bentuk serentak. Satu pertanyaan tampil (juga di
+  proyektor, papan masih tertutup), tiap tim mengetik satu jawaban pada
+  kolomnya, lalu *Nilai Semua Jawaban*: cocok dengan daftar survei =
+  poin jawaban itu (boleh sama antar-tim). 6 pertanyaan.
+- **Babak 3 — Rebutan Poin**: tombol buzzer 10 tim. Tim tercepat (diketuk
+  operator/MC) menjawab lewat kotak isian: benar = poin dan soal selesai;
+  salah = strike tim itu dan tim lain boleh merebut (tim salah terkunci
+  untuk soal ini). 5 pertanyaan.
+- **Babak 4 — Semua Ikut Main**: rotasi tim per soal; dalam satu tim,
+  jawaban bergiliran per anggota (Anggota ke-1, ke-2, …). Jawaban duplikat
+  (sudah terbuka / sudah pernah salah ditebak tim itu) hanya diingatkan,
+  tanpa strike. Salah baru = strike tim.
+- **Babak 5 — Grand Final: DITAHAN.** Tidak dibuat menunya selain penanda
+  “Segera”. Aturan poin ×2 dan Fast Money (2 wakil, 5 detik/soal, 40 poin)
+  ikut ditahan sampai revisi selesai; set soalnya sengaja belum
+  diimpor (tetap di dokumen sumber) bila kelak diaktifkan.
+
+Skor tim terakumulasi lintas babak di `game_state.scores` dan ditampilkan
+proyektor. Mode single-player (latihan, tanpa tim) tetap ada dari menu
+Pilih Babak untuk individu.
+
+## 4. Layar Proyektor
+
+Akun `proyektor` (atau Admin) membuka overlay layar penuh: judul babak,
+teks pertanyaan berjalan, papan jawaban yang sudah terbuka, papan skor
+10 kelompok terurut, dan rundown mini. Read-only; polling `game_state`
+tiap 5 detik. Dioperasikan dari perangkat terpisah yang diproyeksikan.
+
+## 5. Urutan implementasi
+
+1. `schema-game.sql` (GRANT + tabel akun/soal/tim/state + seed akun & tim)
+2. Dashboard: login akun DB (fallback lokal), item menu Proyektor + overlay proyektor
+3. Game: muat bank soal per babak + tim dari Supabase (fallback `bank-soal.json`/lokal),
+   pemilih Babak 1–4 di menu Utama (Babak 5 nonaktif)
+4. Game: mesin tim Babak 1–4 + tulis `game_state` setiap kejadian
+5. Panel Admin game: tab per babak untuk kelola soal + nama 10 tim (DB bila
+   tersambung, lokal bila tidak), login admin via akun DB
+6. Verifikasi browser end-to-end per peran & per babak; bersihkan data uji
+
+## 6. Batasan sadar (v1)
+
+- RLS masih permisif untuk publishable key (papan acara publik); akun di sini
+  adalah gerbang tampilan/peran, bukan keamanan kriptografis — proteksi
+  sungguhan butuh Supabase Auth penuh, tahap terpisah.
+- Buzzer Babak 3 diketik operator di satu perangkat, bukan buzzer fisik/paralel
+  dari HP tiap tim (butuh kanal realtime per-tim — bisa menyusul via
+  Supabase Realtime).

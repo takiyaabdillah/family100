@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Gensora — Dashboard Acara</title>
+<meta name="description" content="Dashboard acara Gensora: info grup, rundown, foto Instan, pesan Anon, dan Kesan." />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<link rel="apple-touch-icon" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* ============ Gensora — token desain ============ */
+  :root{
+    --bg:#ffffff;
+    --surface:#111111;
+    --surface-2:#1a1919;
+    --border:#232222;
+    --text:#000000;
+    --text-on-dark:#f5f5f5;
+    --muted:#9ca3af;
+    --accent:#d0d0d0;
+    --blue:#2563eb;
+    --blue-soft:#7ea6ff;
+    --pink:#db2777;
+    --pink-soft:#ff7ab8;
+    --danger:#ef4444;
+    --success:#10b981;
+    --warning:#f59e0b;
+    --radius:14px;
+    --nav-h:68px;
+    --header-h:52px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:"Raleway",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--text);height:100%;overflow:hidden;
+    overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,textarea{font-family:inherit}
+  [hidden]{display:none !important}
+
+  .app{
+    position:relative;max-width:430px;margin:0 auto;height:100dvh;
+    background:var(--bg);border-left:1px solid #ececec;border-right:1px solid #ececec;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  @media (orientation:landscape) and (min-width:760px){
+    .app{max-width:1280px;border-left:0;border-right:0}
+  }
+
+  /* ============ Header ============ */
+  .app-header{
+    position:absolute;top:0;left:0;right:0;z-index:40;
+    display:flex;justify-content:center;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;
+    pointer-events:none;
+  }
+  .brand{
+    pointer-events:auto;display:inline-flex;align-items:center;gap:8px;
+    min-height:44px;padding:4px 10px;border-radius:999px;color:var(--text);
+    font-size:15px;font-weight:900;letter-spacing:.14em;
+  }
+  .brand:hover{background:rgba(17,17,17,.05)}
+  .mode-badge{
+    font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+    background:#111;color:#fbbf24;border-radius:999px;padding:4px 8px;
+  }
+  .brand-logo{height:44px;width:auto;display:block}
+  .brand-menu{
+    pointer-events:auto;position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    width:min(280px,calc(100vw - 32px));background:var(--surface);border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;padding:7px;box-shadow:0 18px 42px rgba(0,0,0,.35);z-index:46;
+  }
+  .brand-menu button{
+    display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:10px 12px;
+    border-radius:12px;color:var(--text-on-dark);font-size:15px;font-weight:700;text-align:left;
+  }
+  .brand-menu button:hover{background:rgba(255,255,255,.08)}
+  .brand-menu button.danger{color:#f87171}
+  .sync-status{padding:8px 12px 6px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45);border-top:1px solid rgba(255,255,255,.08);margin-top:6px}
+  .sync-status.ok{color:#34d399}
+  .login-input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #d4d4d8;background:#fff;color:#111;padding:12px 14px;font-size:15px;margin-bottom:10px}
+  .login-input:focus{outline:none;border-color:#111}
+  .login-err{color:#dc2626;font-size:13px;font-weight:700;min-height:18px}
+  .login-hint{font-size:12px;color:#6b6b72;line-height:1.6;margin-top:10px}
+  #projectorScreen{position:fixed;inset:0;z-index:90;background:#fff;color:#111;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(18px + env(safe-area-inset-bottom,0px))}
+  .proj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;max-width:1100px;margin:0 auto}
+  .proj-title{font-size:clamp(24px,4.5vw,44px);font-weight:900;letter-spacing:.01em}
+  .proj-close{min-height:48px;padding:12px 20px;border-radius:999px;background:#111;color:#fff;font-size:14px;font-weight:900;flex-shrink:0}
+  .proj-q{max-width:1100px;margin:20px auto 0;text-align:center;font-size:clamp(20px,3.4vw,38px);font-weight:800;line-height:1.35}
+  .proj-board{max-width:900px;margin:18px auto 0;display:flex;flex-direction:column;gap:8px}
+  .proj-row{display:flex;justify-content:space-between;gap:12px;background:#111;color:#fff;border-radius:12px;padding:13px 18px;font-weight:800;font-size:clamp(15px,2.2vw,22px);text-transform:uppercase}
+  .proj-row .pts{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-radius:999px;padding:2px 14px;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .proj-scores{max-width:1100px;margin:14px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .proj-team{background:#111;color:#fff;border-radius:14px;padding:16px 12px;text-align:center}
+  .proj-team b{display:block;font-size:clamp(22px,3.2vw,34px);font-weight:900;font-variant-numeric:tabular-nums}
+  .proj-team span{font-size:12px;color:#9ca3af;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+  .proj-rundown{max-width:1100px;margin:24px auto 10px;font-size:15px;line-height:1.8;color:#374151}
+
+  /* ============ Konten scroll ============ */
+  main{
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:calc(var(--header-h) + env(safe-area-inset-top,0px) + 12px) 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px);
+    scrollbar-width:none;
+  }
+  main::-webkit-scrollbar{display:none}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    color:var(--text-on-dark);padding:16px;
+  }
+  .card-soft{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-on-dark);padding:14px}
+  .kicker{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .muted-on-dark{color:rgba(255,255,255,.65);font-size:12px;line-height:1.5}
+
+  /* Hero */
+  .hero{position:relative;overflow:hidden;
+    background:radial-gradient(130% 170% at 0% 0%,rgba(37,99,235,.28),rgba(37,99,235,0) 55%),var(--surface);}
+  .hero h1{font-size:30px;font-weight:900;letter-spacing:-.015em;line-height:1.05;margin-top:4px}
+  .hero .desc{margin-top:6px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+  .hero-stats{display:flex;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+  .hero-stat{min-width:0}
+  .hero-stat b{display:block;font-size:20px;font-weight:900;line-height:1.1}
+  .hero-stat span{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  .hero-stat .n-blue{color:var(--blue-soft)}
+  .hero-stat .n-pink{color:var(--pink-soft)}
+
+  /* Segment Beranda/Rundown */
+  .segment{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .segment button{
+    min-height:36px;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;color:rgba(255,255,255,.6);
+  }
+  .segment button.active{background:#f5f5f5;color:#111}
+
+  /* Kartu grup */
+  .group-card{
+    width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    color:var(--text-on-dark);padding:14px 16px;min-height:64px;
+    transition:transform .12s ease,border-color .12s ease;
+  }
+  .group-card:hover{border-color:#3a3a3a}
+  .group-card:active{transform:scale(.99)}
+  .group-name{font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .group-meta{font-size:11px;color:rgba(255,255,255,.55);font-weight:600;margin-top:2px}
+  .chips{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0}
+  .chip-row{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+  .chip{
+    width:28px;height:28px;border-radius:7px;display:grid;place-items:center;
+    font-size:11px;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .chip-blue{background:var(--blue)}
+  .chip-pink{background:var(--pink)}
+  .empty-note{
+    border:1px dashed #d4d4d4;border-radius:var(--radius);padding:20px 16px;text-align:center;
+    color:#6b6b72;font-size:13px;font-weight:600;line-height:1.5;background:#fff;
+  }
+
+  /* Rundown */
+  .rundown-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .btn-small{
+    min-height:40px;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;
+  }
+  .btn-small.on{background:#f5f5f5;color:#111;border-color:#f5f5f5}
+  .rundown-item{display:flex;gap:12px;align-items:flex-start}
+  .rundown-time{
+    flex-shrink:0;min-width:64px;text-align:center;padding:8px 6px;border-radius:10px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+    font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;
+  }
+  .rundown-item h3{font-size:15px;font-weight:800;line-height:1.3}
+  .rundown-item p{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:2px}
+  .item-del{
+    margin-left:auto;flex-shrink:0;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+    background:rgba(239,68,68,.14);color:#f87171;font-size:16px;font-weight:900;
+  }
+  .row-form{display:flex;gap:8px;flex-wrap:wrap}
+  .field{
+    flex:1;min-width:120px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);color:#fff;padding:12px;font-size:14px;
+  }
+  .field::placeholder{color:rgba(255,255,255,.45)}
+  .field:focus{outline:none;border-color:var(--accent)}
+  textarea.field{width:100%;min-height:96px;resize:vertical;line-height:1.5}
+  .btn-primary{
+    min-height:48px;padding:12px 20px;border-radius:12px;background:#f5f5f5;color:#111;
+    font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .btn-primary:active{transform:scale(.98)}
+  .btn-primary:disabled{opacity:.45;cursor:default}
+
+  /* Anon & Kesan */
+  .msg-card{padding:14px 16px}
+  .msg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .msg-time{font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
+  .msg-text{font-size:14px;line-height:1.55;color:var(--text-on-dark);overflow-wrap:anywhere;white-space:pre-wrap}
+  .msg-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .like-btn{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:800;
+  }
+  .like-btn.liked{background:rgba(219,39,119,.22);border-color:rgba(219,39,119,.5);color:var(--pink-soft)}
+  .del-btn{
+    margin-left:auto;min-height:40px;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;
+    color:#f87171;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);
+  }
+  .stars{display:inline-flex;gap:4px}
+  .star-btn{width:44px;height:44px;font-size:26px;line-height:1;color:rgba(255,255,255,.25)}
+  .star-btn.on{color:#fbbf24}
+  .stars-read{color:#fbbf24;font-size:14px;letter-spacing:2px}
+  .fav-btn.on{color:#fbbf24;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.16)}
+  .form-label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px}
+
+  /* Pengaturan */
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .setting-row + .setting-row{border-top:1px solid rgba(255,255,255,.09)}
+  .setting-row h4{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+  .setting-row p{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px;line-height:1.45}
+  .toggle{
+    flex-shrink:0;width:52px;height:32px;border-radius:999px;background:#3f3f46;padding:4px;
+    display:flex;align-items:center;transition:background .15s ease;
+  }
+  .toggle::after{content:"";width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s ease}
+  .toggle.on{background:var(--success)}
+  .toggle.on::after{transform:translateX(20px)}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px 10px 10px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--border);color:#fff;font-size:14px;font-weight:800;
+  }
+  .page-title{font-size:22px;font-weight:900;letter-spacing:-.01em;color:var(--text)}
+  .page-sub{font-size:13px;color:#6b6b72;line-height:1.55;margin-top:4px}
+
+  /* ============ Bottom nav ============ */
+  .bottom-nav{
+    position:absolute;left:50%;transform:translateX(-50%);z-index:40;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    width:calc(100% - 32px);max-width:398px;min-height:var(--nav-h);
+    background:rgba(18,17,17,.88);border:1px solid rgba(255,255,255,.1);border-radius:999px;
+    backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 14px 34px rgba(0,0,0,.35);
+    display:flex;align-items:stretch;padding:8px 10px;
+  }
+  @media (min-width:760px){ .bottom-nav{max-width:560px} }
+  .nav-side{flex:1;display:flex;align-items:center;justify-content:space-evenly;min-width:0}
+  .nav-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-width:56px;min-height:48px;padding:6px 10px;border-radius:16px;color:#fff;font-size:10px;font-weight:700;
+  }
+  .nav-btn svg{width:22px;height:22px}
+  .nav-btn.active{color:var(--accent)}
+  .nav-btn:active{background:rgba(255,255,255,.08)}
+  .nav-gap{flex:0 0 76px}
+  .nav-instan-wrap{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    z-index:41;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;
+  }
+  .nav-instan{
+    pointer-events:auto;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:radial-gradient(circle at 50% 50%,rgba(10,10,10,.95) 0 44%,rgba(10,10,10,0) 45%),
+      conic-gradient(from 210deg,#ffffff,#c6c6c6 14%,#3a3a3a 34%,#0c0c0c 50%,#7c7c7c 68%,#ededed 86%,#ffffff);
+    border:2px solid rgba(10,10,10,.9);box-shadow:0 10px 26px rgba(0,0,0,.45);
+    transition:transform .12s ease;
+  }
+  .nav-instan:active{transform:scale(.94)}
+  .nav-instan svg{width:25px;height:25px}
+  .nav-instan-label{font-size:11px;font-weight:900;letter-spacing:.1em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+  .nav-instan-wrap{bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--nav-h) - 52px)}
+
+  /* ============ Popup grup ============ */
+  .dialog-backdrop{
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .dialog{
+    width:100%;max-width:420px;max-height:88dvh;display:flex;flex-direction:column;
+    background:#fff;border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4);color:var(--text);
+  }
+  .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ececec}
+  .dialog-head h2{font-size:20px;font-weight:900}
+  .dialog-head p{font-size:12px;color:#6b6b72;font-weight:700;margin-top:2px}
+  .dialog-close{
+    flex-shrink:0;min-height:44px;padding:10px 16px;border-radius:12px;background:#f3f4f6;
+    font-size:14px;font-weight:800;color:#374151;
+  }
+  .dialog-body{overflow-y:auto;padding-top:16px;display:flex;flex-direction:column;gap:16px}
+  .member-label{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .member-label.b{color:var(--blue)}
+  .member-label.p{color:var(--pink)}
+  .member-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .member-grid .chip{width:38px;height:38px;font-size:13px;border-radius:9px}
+
+  /* ============ Instan overlay ============ */
+  .instan-overlay{position:fixed;inset:0;z-index:70;background:#0b0b0b;color:#fff;display:flex;flex-direction:column}
+  .instan-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
+  }
+  .instan-title{font-size:15px;font-weight:900;letter-spacing:.1em}
+  .instan-close{
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;flex-shrink:0;
+  }
+  .instan-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px}
+  .instan-frame{
+    position:relative;width:100%;max-width:520px;height:100%;max-height:62dvh;border-radius:18px;overflow:hidden;
+    background:#1a1919;border:1px solid rgba(255,255,255,.14);
+  }
+  .instan-frame video{width:100%;height:100%;object-fit:cover;display:block}
+  .instan-frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .instan-cam-msg{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:24px;text-align:center;font-size:13px;line-height:1.6;color:rgba(255,255,255,.75);
+  }
+  .instan-controls{display:flex;align-items:center;justify-content:center;gap:20px;padding:18px 16px}
+  .shutter{
+    width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.15);flex-shrink:0;
+  }
+  .shutter:active{background:#fff}
+  .pick-btn{
+    min-height:48px;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;font-weight:800;
+  }
+  .instan-gallery{
+    display:flex;gap:8px;overflow-x:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));
+    scrollbar-width:none;min-height:76px;
+  }
+  .instan-gallery::-webkit-scrollbar{display:none}
+  .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+  .thumb:active{border-color:#fff}
+  .gal-empty{font-size:12px;color:rgba(255,255,255,.5);align-self:center}
+  .viewer{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .viewer img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:14px}
+  .viewer-actions{display:flex;gap:10px;justify-content:center;padding-top:14px}
+  .viewer-actions a,.viewer-actions button{
+    display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border-radius:999px;
+    background:#f5f5f5;color:#111;font-size:13px;font-weight:900;text-decoration:none;
+  }
+  .viewer-actions .danger{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Header -->
+  <header class="app-header">
+    <div>
+      <button type="button" class="brand" id="brandBtn" aria-haspopup="true" aria-expanded="false" aria-label="Gensora — menu" title="Menu Gensora">
+        <img class="brand-logo" src="assets/logo.png" alt="Gensora" />
+        <span class="mode-badge" id="modeBadge" hidden>Admin</span>
+      </button>
+      <div class="brand-menu" id="brandMenu" hidden>
+        <button type="button" id="menuMode">Login Akun</button>
+        <button type="button" id="menuSetting">Pengaturan</button>
+        <button type="button" id="menuProjector">Layar Proyektor</button>
+        <button type="button" class="danger" id="menuReset">Reset data contoh</button>
+        <div class="sync-status" id="syncStatus">Supabase: memeriksa…</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten -->
+  <main id="main">
+    <!-- INFO -->
+    <section id="view-info">
+      <div class="stack" id="segmentRow" style="margin-bottom:16px">
+        <div class="segment" role="tablist" aria-label="Info">
+          <button type="button" id="segHome" class="active">Beranda</button>
+          <button type="button" id="segRundown">Rundown</button>
+        </div>
+      </div>
+
+      <div class="stack" id="infoHome">
+        <div class="card hero">
+          <p class="kicker">Dashboard Acara</p>
+          <h1>Gensora</h1>
+          <p class="desc">Info grup, rundown, foto Instan, pesan Anon, dan Kesan dalam satu tempat.</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><b id="statGroups">0</b><span>Total Grup</span></div>
+            <div class="hero-stat"><b id="statMembers">0</b><span>Peserta</span></div>
+            <div class="hero-stat"><b><span class="n-blue" id="statBlue">0</span> · <span class="n-pink" id="statPink">0</span></b><span>Biru · Pink</span></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="kicker" style="color:#9a9160;margin-bottom:10px;color:#8a8578">Daftar Grup</p>
+          <div class="stack" id="groupList" style="gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="stack" id="infoRundown" hidden>
+        <div class="card">
+          <div class="rundown-head">
+            <div>
+              <p class="kicker">Agenda Acara</p>
+              <h2 style="font-size:18px;font-weight:900;margin-top:2px">Rundown</h2>
+            </div>
+            <button type="button" class="btn-small" id="rundownEditBtn">Ubah</button>
+          </div>
+        </div>
+        <form class="card row-form" id="rundownForm" hidden>
+          <input class="field" id="rundownTime" type="time" required aria-label="Jam" style="flex:0 1 140px" />
+          <input class="field" id="rundownTitle" type="text" required placeholder="Nama acara" maxlength="80" aria-label="Nama acara" />
+          <button class="btn-primary" type="submit" style="flex-shrink:0">Tambah</button>
+        </form>
+        <div class="stack" id="rundownList" style="gap:10px"></div>
+      </div>
+    </section>
+
+    <!-- ANON -->
+    <section id="view-anon" hidden>
+      <div class="stack">
+        <div>
+          <h2 class="page-title">Anon</h2>
+          <p class="page-sub">Kirim pesan tanpa nama. Pesan tersimpan di perangkat ini.</p>
+        </div>
+        <form class="card" id="anonForm">
+          <label class="form-label" for="anonText">Pesan anonim</label>
+          <textarea class="field" id="anonText" required maxlength="500" placeholder="Tulis pesanmu di sini..."></textarea>
+          <button class="btn-primary" type="submit" style="margin-top:12px;width:100%">Kirim Anonim</button>
+        </form>
+        <div class="stack" id="anonList" style="gap:10px"></div>
+      </div>
+    </section>
+
+    <!-- KESAN -->
+    <section id="view-kesan" hidden>
+      <div class="stack">
+        <div>
+          <h2 class="page-title">Kesan</h2>
+          <p class="page-sub">Berikan kesan dan penilaianmu tentang acara.</p>
+        </div>
+        <form class="card" id="kesanForm">
+          <label class="form-label" for="kesanName">Nama (boleh kosong)</label>
+          <input class="field" id="kesanName" type="text" maxlength="40" placeholder="Namamu" style="width:100%" />
+          <label class="form-label" for="kesanText" style="margin-top:16px">Kesan</label>
+          <textarea class="field" id="kesanText" required maxlength="500" placeholder="Tulis kesanmu..."></textarea>
+          <span class="form-label" style="margin-top:16px">Penilaian</span>
+          <div class="stars" id="kesanStars" role="radiogroup" aria-label="Bintang">
+            <button type="button" class="star-btn" data-star="1" aria-label="1 bintang">★</button>
+            <button type="button" class="star-btn" data-star="2" aria-label="2 bintang">★</button>
+            <button type="button" class="star-btn" data-star="3" aria-label="3 bintang">★</button>
+            <button type="button" class="star-btn" data-star="4" aria-label="4 bintang">★</button>
+            <button type="button" class="star-btn" data-star="5" aria-label="5 bintang">★</button>
+          </div>
+          <button class="btn-primary" type="submit" style="margin-top:12px;width:100%">Kirim Kesan</button>
+        </form>
+        <div class="stack" id="kesanList" style="gap:10px"></div>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="view-setting" hidden>
+      <div class="stack">
+        <div>
+          <button type="button" class="back-btn" id="settingBack">← Kembali</button>
+          <h2 class="page-title" style="margin-top:14px">Pengaturan</h2>
+          <p class="page-sub">Atur tab mana saja yang tampil di aplikasi.</p>
+        </div>
+        <div class="card">
+          <p class="kicker" style="margin-bottom:6px">Kontrol Visibilitas Fitur</p>
+          <div class="setting-row">
+            <div><h4>Tab Info</h4><p>Tampilkan tab Info beserta daftar grup</p></div>
+            <button type="button" class="toggle" data-set="showInfo" role="switch" aria-label="Tab Info"></button>
+          </div>
+          <div class="setting-row">
+            <div><h4>Rundown</h4><p>Tampilkan segmen Rundown di dalam tab Info</p></div>
+            <button type="button" class="toggle" data-set="showRundown" role="switch" aria-label="Rundown"></button>
+          </div>
+          <div class="setting-row">
+            <div><h4>Tab Anon</h4><p>Tampilkan tab pesan anonim</p></div>
+            <button type="button" class="toggle" data-set="showAnon" role="switch" aria-label="Tab Anon"></button>
+          </div>
+          <div class="setting-row">
+            <div><h4>Tab Kesan</h4><p>Tampilkan tab kesan &amp; penilaian</p></div>
+            <button type="button" class="toggle" data-set="showKesan" role="switch" aria-label="Tab Kesan"></button>
+          </div>
+        </div>
+        <p class="muted-on-dark" style="color:#6b6b72;text-align:center">Tersimpan otomatis di perangkat ini.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <div class="nav-side">
+      <button type="button" class="nav-btn active" data-tab="info" id="navInfo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>Info</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="anon" id="navAnon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Anon</span>
+      </button>
+    </div>
+    <div class="nav-gap" aria-hidden="true"></div>
+    <div class="nav-side">
+      <button type="button" class="nav-btn" data-tab="kesan" id="navKesan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h2m-1 14v-7m-7 7h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg>
+        <span>Kesan</span>
+      </button>
+      <span style="width:56px" aria-hidden="true"></span>
+    </div>
+  </nav>
+  <div class="nav-instan-wrap">
+    <button type="button" class="nav-instan" id="instanBtn" aria-label="Buka Instan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <span class="nav-instan-label">Instan</span>
+  </div>
+
+  <!-- Popup detail grup -->
+  <div class="dialog-backdrop" id="groupDialog" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="groupDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="kicker" style="color:#8a8578">Detail Grup</p>
+          <h2 id="groupDialogTitle">Grup</h2>
+          <p id="groupDialogMeta"></p>
+        </div>
+        <button type="button" class="dialog-close" id="groupDialogClose">Tutup</button>
+      </div>
+      <div class="dialog-body" id="groupDialogBody"></div>
+    </div>
+  </div>
+
+  <!-- Instan -->
+  <div class="instan-overlay" id="instanOverlay" hidden>
+    <div class="instan-top">
+      <span class="instan-title">INSTAN · GENSORA</span>
+      <button type="button" class="instan-close" id="instanClose" aria-label="Tutup Instan">×</button>
+    </div>
+    <div class="instan-stage" id="instanStage">
+      <div class="instan-frame">
+        <video id="camVideo" autoplay playsinline muted hidden></video>
+        <img id="camStill" alt="" hidden />
+        <div class="instan-cam-msg" id="camMsg">
+          <p>Menyalakan kamera…</p>
+        </div>
+      </div>
+      <div class="viewer" id="photoViewer" hidden>
+        <img id="viewerImg" alt="Foto Instan" />
+        <div class="viewer-actions">
+          <a id="viewerDownload" href="#" download="gensora-instan.jpg">Unduh</a>
+          <button type="button" class="danger" id="viewerDelete">Hapus</button>
+          <button type="button" id="viewerClose">Tutup</button>
+        </div>
+      </div>
+    </div>
+    <div class="instan-controls">
+      <button type="button" class="pick-btn" id="pickPhotoBtn">Dari galeri</button>
+      <button type="button" class="shutter" id="shutterBtn" aria-label="Ambil foto"></button>
+      <span style="width:104px"></span>
+    </div>
+    <input type="file" id="photoFile" accept="image/*" hidden />
+    <div class="instan-gallery" id="instanGallery"></div>
+  </div>
+</div>
+
+  <!-- Login akun (Supabase app_accounts) -->
+  <div class="dialog-backdrop" id="loginScreen" hidden>
+    <form class="dialog" id="loginForm" style="max-width:380px">
+      <div class="dialog-head">
+        <div>
+          <p class="kicker" style="color:#8a8578">Akun Gensora</p>
+          <h2>Login</h2>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <input class="login-input" id="loginUser" type="text" placeholder="Username" autocomplete="username" />
+        <input class="login-input" id="loginPass" type="password" placeholder="Password" autocomplete="current-password" />
+        <p class="login-err" id="loginErr"></p>
+        <button type="submit" class="btn-primary" style="width:100%;background:#111;color:#fff">MASUK</button>
+        <button type="button" class="dialog-close" id="loginCancel" style="width:100%">Batal</button>
+        <p class="login-hint">Admin: admin/admin123 · Proyektor: proyektor/proyektor123 · Peserta: peserta/peserta123. Tanpa login, aplikasi berjalan sebagai peserta (tamu).</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Layar Proyektor (read-only, polling game_state) -->
+  <div id="projectorScreen" hidden>
+    <div class="proj-head">
+      <div>
+        <p class="kicker" style="color:#8a8578">Layar Proyektor · Gensora</p>
+        <h2 class="proj-title" id="projTitle">Papan Skor</h2>
+      </div>
+      <button type="button" class="proj-close" id="projClose">Tutup</button>
+    </div>
+    <p class="proj-q" id="projQuestion">Menunggu permainan dimulai…</p>
+    <div class="proj-board" id="projBoard"></div>
+    <h3 style="max-width:1100px;margin:26px auto 0;font-size:19px;font-weight:900">Skor Kelompok</h3>
+    <div class="proj-scores" id="projScores"></div>
+    <div class="proj-rundown" id="projRundown"></div>
+  </div>
+
+<script src="supabase-config.js"></script>
+<script>
+"use strict";
+/* ================= Gensora — dashboard baru dari nol =================
+   Semua data disimpan lokal di browser (localStorage), tanpa backend. */
+const LS_KEY = "gensora-v1";
+const $ = (id) => document.getElementById(id);
+
+function seedGroups() {
+  const groups = [];
+  for (let g = 1; g <= 6; g++) {
+    const blue = [], pink = [];
+    for (let n = g; n <= 36; n += 6) blue.push(n);
+    for (let n = g + 20; n <= 56; n += 6) pink.push(n);
+    groups.push({ name: "Grup " + g, blue: blue, pink: pink });
+  }
+  return groups;
+}
+function seedRundown() {
+  return [
+    { time: "08:00", title: "Pembukaan & doa", desc: "Sesi pembuka acara Gensora." },
+    { time: "08:30", title: "Sambutan panitia", desc: "" },
+    { time: "09:00", title: "Sesi pertama", desc: "Materi dan diskusi kelompok." },
+    { time: "10:30", title: "Istirahat", desc: "" },
+    { time: "11:00", title: "Sesi kedua", desc: "Kelanjutan materi dan praktik." },
+    { time: "12:00", title: "Penutup", desc: "Foto bersama dan penutupan acara." }
+  ];
+}
+function defaultState() {
+  return {
+    settings: { showInfo: true, showRundown: true, showAnon: true, showKesan: true },
+    mode: "peserta",
+    groups: seedGroups(),
+    rundown: seedRundown(),
+    anon: [],
+    kesan: [],
+    instans: []
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultState();
+    const s = Object.assign(defaultState(), JSON.parse(raw));
+    s.settings = Object.assign(defaultState().settings, s.settings || {});
+    return s;
+  } catch (e) { return defaultState(); }
+}
+let state = loadState();
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* penyimpanan penuh: abaikan */ }
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+function fmtTime(ts) {
+  try {
+    return new Date(ts).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+
+/* ================= Supabase (REST + Storage) =================
+   Bila tabel belum dibuat (schema.sql belum dijalankan) atau jaringan
+   gagal, aplikasi otomatis jatuh ke mode lokal localStorage. */
+const SB_URL = (window.GENSORA_SUPABASE_URL || "").replace(/\/+$/, "");
+const SB_KEY = window.GENSORA_SUPABASE_KEY || "";
+const sbEnabled = !!(SB_URL && SB_KEY);
+let sbConnected = false;
+let sbSeedDone = false;
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+/* Tanda ♥ per perangkat: status suka disimpan lokal, jumlahnya di database */
+let likedMap = {};
+try { likedMap = JSON.parse(localStorage.getItem("gensora-liked-v1") || "{}"); } catch (e) { likedMap = {}; }
+function saveLiked() { try { localStorage.setItem("gensora-liked-v1", JSON.stringify(likedMap)); } catch (e) {} }
+
+function setSyncStatus(ok) {
+  const el = document.getElementById("syncStatus");
+  if (!el) return;
+  el.textContent = !sbEnabled
+    ? "Mode lokal (Supabase belum diatur)"
+    : ok ? "Tersambung ke Supabase ✓" : "Mode lokal — database belum siap";
+  el.classList.toggle("ok", !!ok);
+}
+async function sbFetch(path, opts) {
+  const res = await fetch(SB_URL + "/rest/v1/" + path, Object.assign({
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    }
+  }, opts || {}));
+  if (!res.ok) throw new Error("Supabase " + res.status + " " + path);
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+const sbGet = (path) => sbFetch(path, { method: "GET" });
+const sbPost = (table, row) => sbFetch(table, { method: "POST", body: JSON.stringify(row) });
+async function sbPatch(table, id, patch) {
+  return sbFetch(table + "?id=eq." + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(patch) });
+}
+async function sbDelete(table, id) {
+  const res = await fetch(SB_URL + "/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), {
+    method: "DELETE",
+    headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+  });
+  if (!res.ok) throw new Error("Supabase DELETE " + res.status);
+}
+async function loadRemote() {
+  if (!sbEnabled) { setSyncStatus(false); return false; }
+  try {
+    let [gr, rd, an, ke, ins, st] = await Promise.all([
+      sbGet("groups?select=*&order=sort,created_at"),
+      sbGet("rundown?select=*&order=time"),
+      sbGet("anon_messages?select=*&order=created_at.desc"),
+      sbGet("kesan?select=*&order=created_at.desc"),
+      sbGet("instans?select=*&order=created_at.desc&limit=40"),
+      sbGet("app_settings?select=*&id=eq.1")
+    ]);
+    if (!sbSeedDone && (gr.length === 0 || rd.length === 0)) {
+      sbSeedDone = true;
+      if (gr.length === 0) {
+        await sbPost("groups", seedGroups().map((g, i) => ({ name: g.name, blue: g.blue, pink: g.pink, sort: i })));
+        gr = await sbGet("groups?select=*&order=sort,created_at");
+      }
+      if (rd.length === 0) {
+        await sbPost("rundown", seedRundown().map((r) => ({ time: r.time, title: r.title, description: r.desc || "" })));
+        rd = await sbGet("rundown?select=*&order=time");
+      }
+    }
+    state.groups = gr.map((g) => ({ id: g.id, name: g.name, blue: g.blue || [], pink: g.pink || [] }));
+    state.rundown = rd.map((r) => ({ id: r.id, time: r.time, title: r.title, desc: r.description || "" }));
+    state.anon = an.map((m) => ({ id: m.id, text: m.text, ts: Date.parse(m.created_at), likes: m.likes || 0, liked: !!likedMap[m.id] }));
+    state.kesan = ke.map((m) => ({ id: m.id, name: m.name || "", text: m.text, rating: m.rating || 0, fav: !!m.fav, ts: Date.parse(m.created_at) }));
+    state.instans = ins.map((p) => ({ id: p.id, src: p.url || p.image_data || "", ts: Date.parse(p.created_at) }));
+    const srow = Array.isArray(st) && st[0];
+    if (srow) {
+      state.settings = { showInfo: !!srow.show_info, showRundown: !!srow.show_rundown, showAnon: !!srow.show_anon, showKesan: !!srow.show_kesan };
+    }
+    sbConnected = true;
+    save();
+    setSyncStatus(true);
+    renderAll();
+    return true;
+  } catch (e) {
+    sbConnected = false;
+    setSyncStatus(false);
+    return false;
+  }
+}
+
+/* Akun (Supabase app_accounts): sesi per peran di localStorage.
+   Tanpa login = peserta/guest. Bila tabel akun belum tersedia,
+   fallback lokal menerima admin/admin123 sebagai Admin. */
+const SESSION_KEY = "gensora-session-v1";
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
+}
+function setSession(s) {
+  try {
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch (e) { /* abaikan */ }
+}
+function adminMode() { const s = getSession(); return !!s && s.role === "admin"; }
+async function hashStr(s) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "dj" + h.toString(16);
+  }
+}
+function applyMode() {
+  const s = getSession();
+  $("menuMode").textContent = s ? ("Logout (" + (s.display_name || s.username) + ")") : "Login Akun";
+  $("menuSetting").hidden = !adminMode();
+  $("menuReset").hidden = !adminMode();
+  $("menuProjector").hidden = !(s && (s.role === "admin" || s.role === "proyektor"));
+  const badge = $("modeBadge");
+  badge.hidden = !s;
+  if (s) badge.textContent = s.display_name || s.role;
+  if (!adminMode()) rundownEdit = false;
+  renderRundown();
+  renderAnon();
+  renderKesan();
+}
+
+/* ================= Navigasi tab ================= */
+let currentTab = "info";
+let infoView = "home"; // home | rundown
+let returnTab = "info";
+let rundownEdit = false;
+
+function visibleTabs() {
+  const t = [];
+  if (state.settings.showInfo) t.push("info");
+  if (state.settings.showAnon) t.push("anon");
+  if (state.settings.showKesan) t.push("kesan");
+  return t;
+}
+function showTab(tab) {
+  if (tab === "setting" && !adminMode()) tab = visibleTabs()[0] || "info";
+  currentTab = tab;
+  $("view-info").hidden = tab !== "info";
+  $("view-anon").hidden = tab !== "anon";
+  $("view-kesan").hidden = tab !== "kesan";
+  $("view-setting").hidden = tab !== "setting";
+  document.querySelectorAll(".nav-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  $("main").scrollTop = 0;
+  applySettings();
+}
+function applyInfoView() {
+  const showSeg = state.settings.showInfo && state.settings.showRundown;
+  $("segRundown").hidden = !state.settings.showRundown;
+  $("segmentRow").hidden = !showSeg;
+  if (!state.settings.showRundown) infoView = "home";
+  $("infoHome").hidden = infoView !== "home";
+  $("infoRundown").hidden = infoView !== "rundown";
+  $("segHome").classList.toggle("active", infoView === "home");
+  $("segRundown").classList.toggle("active", infoView === "rundown");
+}
+function applySettings() {
+  $("navInfo").hidden = !state.settings.showInfo;
+  $("navAnon").hidden = !state.settings.showAnon;
+  $("navKesan").hidden = !state.settings.showKesan;
+  applyInfoView();
+  if (currentTab !== "setting" && !visibleTabs().includes(currentTab)) {
+    const first = visibleTabs()[0] || "info";
+    currentTab = first;
+    $("view-info").hidden = first !== "info";
+    $("view-anon").hidden = first !== "anon";
+    $("view-kesan").hidden = first !== "kesan";
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === first));
+  }
+  document.querySelectorAll(".toggle[data-set]").forEach((t) => {
+    const on = !!state.settings[t.dataset.set];
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-checked", on ? "true" : "false");
+  });
+}
+document.querySelectorAll(".nav-btn").forEach((b) => {
+  b.addEventListener("click", () => showTab(b.dataset.tab));
+});
+$("segHome").addEventListener("click", () => { infoView = "home"; applyInfoView(); });
+$("segRundown").addEventListener("click", () => { infoView = "rundown"; applyInfoView(); });
+
+/* Header menu */
+const brandMenu = $("brandMenu");
+$("brandBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  brandMenu.hidden = !brandMenu.hidden;
+  $("brandBtn").setAttribute("aria-expanded", brandMenu.hidden ? "false" : "true");
+});
+document.addEventListener("click", (e) => {
+  if (!brandMenu.hidden && !brandMenu.contains(e.target)) brandMenu.hidden = true;
+});
+$("menuMode").addEventListener("click", () => {
+  brandMenu.hidden = true;
+  if (getSession()) {
+    setSession(null);
+    applyMode();
+    if (currentTab === "setting") showTab(visibleTabs()[0] || "info");
+    return;
+  }
+  $("loginErr").textContent = "";
+  $("loginScreen").hidden = false;
+  setTimeout(() => $("loginUser").focus(), 60);
+});
+$("loginCancel").addEventListener("click", () => { $("loginScreen").hidden = true; });
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const user = $("loginUser").value.trim();
+  const pass = $("loginPass").value;
+  const err = $("loginErr");
+  let session = null;
+  let dbChecked = false;
+  if (sbEnabled) {
+    try {
+      const rows = await sbGet("app_accounts?select=*&username=eq." + encodeURIComponent(user));
+      dbChecked = true;
+      const row = Array.isArray(rows) && rows[0];
+      if (row && (await hashStr(row.salt + ":" + pass)) === row.pass_hash) {
+        session = { username: row.username, role: row.role, display_name: row.display_name || row.username };
+      }
+    } catch (err2) { dbChecked = false; }
+  }
+  if (!session && !dbChecked && user.toLowerCase() === "admin" && pass === "admin123") {
+    session = { username: "admin", role: "admin", display_name: "Admin" };
+  }
+  if (!session) {
+    err.textContent = "Username atau password salah.";
+    $("loginPass").value = "";
+    return;
+  }
+  setSession(session);
+  $("loginScreen").hidden = true;
+  $("loginPass").value = "";
+  err.textContent = "";
+  applyMode();
+});
+let projTimer = null;
+async function loadProjector() {
+  let teams = [];
+  let st1 = null;
+  if (sbEnabled) {
+    try {
+      const [tms, st] = await Promise.all([
+        sbGet("game_teams?select=*&order=sort,created_at"),
+        sbGet("game_state?select=*&id=eq.1")
+      ]);
+      teams = Array.isArray(tms) ? tms : [];
+      st1 = Array.isArray(st) && st[0] ? st[0] : null;
+    } catch (e) { /* fallback lokal di bawah */ }
+  }
+  if (!teams.length) {
+    teams = state.groups.map((g, i) => ({ id: "local-" + i, name: g.name, sort: i }));
+  }
+  const scores = (st1 && st1.scores) || {};
+  $("projTitle").textContent = st1 ? ("Babak " + st1.babak + " — Family 100") : "Papan Skor Gensora";
+  $("projQuestion").textContent = (st1 && st1.question_text) || "Menunggu permainan dimulai…";
+  const revealed = (st1 && Array.isArray(st1.revealed)) ? st1.revealed : [];
+  $("projBoard").innerHTML = revealed.length
+    ? revealed.map((r) => `<div class="proj-row"><span>${esc(r.text || "")}</span><span class="pts">${esc(r.points)}</span></div>`).join("")
+    : `<p style="text-align:center;color:#6b6b72;font-weight:700">Belum ada jawaban terbuka</p>`;
+  const sorted = teams.slice().sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0));
+  $("projScores").innerHTML = sorted.map((t) => `
+    <div class="proj-team"><span>${esc(t.name)}</span><b>${scores[t.id] || 0}</b></div>`).join("")
+    || `<p style="color:#6b6b72;font-weight:700">Belum ada kelompok</p>`;
+  $("projRundown").innerHTML = state.rundown.length
+    ? "<b>Rundown:</b> " + state.rundown.slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).map((r) => esc(r.time) + " " + esc(r.title)).join(" · ")
+    : "";
+}
+function openProjector() {
+  $("projectorScreen").hidden = false;
+  loadProjector();
+  if (projTimer) clearInterval(projTimer);
+  projTimer = setInterval(loadProjector, 5000);
+}
+function closeProjector() {
+  $("projectorScreen").hidden = true;
+  if (projTimer) { clearInterval(projTimer); projTimer = null; }
+}
+$("menuProjector").addEventListener("click", () => {
+  brandMenu.hidden = true;
+  const s = getSession();
+  if (s && (s.role === "admin" || s.role === "proyektor")) openProjector();
+});
+$("projClose").addEventListener("click", closeProjector);
+$("menuSetting").addEventListener("click", () => {
+  if (!adminMode()) return;
+  brandMenu.hidden = true;
+  if (currentTab !== "setting") returnTab = currentTab;
+  showTab("setting");
+});
+$("menuReset").addEventListener("click", () => {
+  brandMenu.hidden = true;
+  if (!confirm("Muat ulang data contoh? Semua data lokal Gensora di perangkat ini akan diganti contoh awal.")) return;
+  state = defaultState();
+  save();
+  renderAll();
+  showTab("info");
+  loadRemote();
+});
+
+/* Pengaturan: kembali + toggle visibilitas tab */
+$("settingBack").addEventListener("click", () => showTab(returnTab || "info"));
+document.querySelectorAll(".toggle[data-set]").forEach((t) => {
+  t.addEventListener("click", () => {
+    const key = t.dataset.set;
+    state.settings[key] = !state.settings[key];
+    save();
+    applySettings();
+    if (sbConnected) {
+      const col = { showInfo: "show_info", showRundown: "show_rundown", showAnon: "show_anon", showKesan: "show_kesan" }[key];
+      if (col) sbPatch("app_settings", 1, { [col]: state.settings[key] }).catch(() => {});
+    }
+  });
+});
+
+/* ================= Info: grup ================= */
+function renderGroups() {
+  const list = $("groupList");
+  let blueTotal = 0, pinkTotal = 0;
+  const html = state.groups.map((g, idx) => {
+    blueTotal += g.blue.length;
+    pinkTotal += g.pink.length;
+    const chips = (arr, cls) => arr.slice(0, 8).map((n) => `<span class="chip ${cls}">${esc(n)}</span>`).join("");
+    const more = (arr) => arr.length > 8 ? `<span class="chip" style="background:#3f3f46">+${arr.length - 8}</span>` : "";
+    return `<button type="button" class="group-card" data-group="${idx}">
+      <span>
+        <span class="group-name">${esc(g.name)}</span>
+        <span class="group-meta" style="display:block">${g.blue.length + g.pink.length} peserta</span>
+      </span>
+      <span class="chips">
+        <span class="chip-row">${chips(g.blue, "chip-blue")}${more(g.blue)}</span>
+        <span class="chip-row">${chips(g.pink, "chip-pink")}${more(g.pink)}</span>
+      </span>
+    </button>`;
+  }).join("");
+  list.innerHTML = html || `<div class="empty-note">Belum ada grup.</div>`;
+  list.querySelectorAll("[data-group]").forEach((el) => {
+    el.addEventListener("click", () => openGroupDialog(Number(el.dataset.group)));
+  });
+  $("statGroups").textContent = state.groups.length;
+  $("statMembers").textContent = blueTotal + pinkTotal;
+  $("statBlue").textContent = blueTotal;
+  $("statPink").textContent = pinkTotal;
+}
+function memberGrid(arr, cls) {
+  if (!arr.length) return `<p class="muted-on-dark" style="color:#6b6b72">Tidak ada peserta.</p>`;
+  return `<div class="member-grid">${arr.map((n) => `<span class="chip ${cls}">${esc(n)}</span>`).join("")}</div>`;
+}
+function openGroupDialog(idx) {
+  const g = state.groups[idx];
+  if (!g) return;
+  $("groupDialogTitle").textContent = g.name;
+  $("groupDialogMeta").textContent = (g.blue.length + g.pink.length) + " peserta";
+  $("groupDialogBody").innerHTML =
+    `<div><p class="member-label b">Biru · ${g.blue.length}</p>${memberGrid(g.blue, "chip-blue")}</div>` +
+    `<div><p class="member-label p">Pink · ${g.pink.length}</p>${memberGrid(g.pink, "chip-pink")}</div>`;
+  $("groupDialog").hidden = false;
+}
+$("groupDialogClose").addEventListener("click", () => { $("groupDialog").hidden = true; });
+$("groupDialog").addEventListener("click", (e) => {
+  if (e.target === $("groupDialog")) $("groupDialog").hidden = true;
+});
+
+/* ================= Info: rundown ================= */
+function renderRundown() {
+  const list = $("rundownList");
+  const items = state.rundown.slice().sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  list.innerHTML = items.map((r, idx) => `
+    <div class="card rundown-item">
+      <span class="rundown-time">${esc(r.time)}</span>
+      <span style="min-width:0">
+        <h3>${esc(r.title)}</h3>
+        ${r.desc ? `<p>${esc(r.desc)}</p>` : ""}
+      </span>
+      ${rundownEdit && adminMode() ? `<button type="button" class="item-del" data-del="${idx}" aria-label="Hapus rundown">×</button>` : ""}
+    </div>`).join("") || `<div class="empty-note">Belum ada rundown.</div>`;
+  list.querySelectorAll("[data-del]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const sorted = state.rundown.slice().sort((a, b) => String(a.time).localeCompare(String(b.time)));
+      const target = sorted[Number(el.dataset.del)];
+      if (target && target.id && sbConnected) { try { await sbDelete("rundown", target.id); } catch (e) {} }
+      state.rundown = state.rundown.filter((r) => r !== target);
+      save();
+      renderRundown();
+    });
+  });
+  $("rundownEditBtn").hidden = !adminMode();
+  $("rundownForm").hidden = !rundownEdit || !adminMode();
+  $("rundownEditBtn").textContent = rundownEdit ? "Selesai" : "Ubah";
+  $("rundownEditBtn").classList.toggle("on", rundownEdit);
+}
+$("rundownEditBtn").addEventListener("click", () => { rundownEdit = !rundownEdit; renderRundown(); });
+$("rundownForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const time = $("rundownTime").value;
+  const title = $("rundownTitle").value.trim();
+  if (!time || !title) return;
+  const item = { id: uid(), time: time, title: title, desc: "" };
+  if (sbConnected) {
+    try { const rows = await sbPost("rundown", { time: time, title: title, description: "" }); if (rows && rows[0]) item.id = rows[0].id; } catch (err) {}
+  }
+  state.rundown.push(item);
+  save();
+  $("rundownTitle").value = "";
+  renderRundown();
+});
+
+/* ================= Anon ================= */
+function renderAnon() {
+  const list = $("anonList");
+  list.innerHTML = state.anon.map((m, idx) => `
+    <article class="card msg-card">
+      <div class="msg-head"><span class="kicker">Anonim</span><span class="msg-time">${esc(fmtTime(m.ts))}</span></div>
+      <p class="msg-text">${esc(m.text)}</p>
+      <div class="msg-actions">
+        <button type="button" class="like-btn ${m.liked ? "liked" : ""}" data-like="${idx}">♥ ${m.likes || 0}</button>
+        ${adminMode() ? `<button type="button" class="del-btn" data-del="${idx}">Hapus</button>` : ""}
+      </div>
+    </article>`).join("") || `<div class="empty-note">Belum ada pesan anonim.</div>`;
+  list.querySelectorAll("[data-like]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const m = state.anon[Number(el.dataset.like)];
+      if (!m) return;
+      m.liked = !m.liked;
+      m.likes = Math.max(0, (m.likes || 0) + (m.liked ? 1 : -1));
+      if (m.id) { likedMap[m.id] = m.liked; saveLiked(); }
+      save();
+      renderAnon();
+      if (sbConnected && m.id) { try { await sbPatch("anon_messages", m.id, { likes: m.likes }); } catch (e) {} }
+    });
+  });
+  list.querySelectorAll("[data-del]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const m = state.anon[Number(el.dataset.del)];
+      if (m && m.id && sbConnected) { try { await sbDelete("anon_messages", m.id); } catch (e) {} }
+      state.anon.splice(Number(el.dataset.del), 1);
+      save();
+      renderAnon();
+    });
+  });
+}
+$("anonForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("anonText").value.trim();
+  if (!text) return;
+  const item = { id: uid(), text: text, ts: Date.now(), likes: 0, liked: false };
+  if (sbConnected) {
+    try { const rows = await sbPost("anon_messages", { text: text }); if (rows && rows[0]) { item.id = rows[0].id; item.ts = Date.parse(rows[0].created_at); } } catch (err) {}
+  }
+  state.anon.unshift(item);
+  save();
+  $("anonText").value = "";
+  renderAnon();
+});
+
+/* ================= Kesan ================= */
+let kesanRating = 0;
+function renderStars() {
+  document.querySelectorAll("#kesanStars .star-btn").forEach((b) => {
+    b.classList.toggle("on", Number(b.dataset.star) <= kesanRating);
+  });
+}
+document.querySelectorAll("#kesanStars .star-btn").forEach((b) => {
+  b.addEventListener("click", () => { kesanRating = Number(b.dataset.star); renderStars(); });
+});
+function starsText(n) {
+  let s = "";
+  for (let i = 1; i <= 5; i++) s += i <= n ? "★" : "☆";
+  return s;
+}
+function renderKesan() {
+  const list = $("kesanList");
+  list.innerHTML = state.kesan.map((m, idx) => `
+    <article class="card msg-card">
+      <div class="msg-head">
+        <span style="font-weight:800;font-size:14px">${esc(m.name || "Anonim")}</span>
+        <span class="msg-time">${esc(fmtTime(m.ts))}</span>
+      </div>
+      <p class="stars-read" aria-label="${m.rating || 0} dari 5 bintang">${starsText(m.rating || 0)}</p>
+      <p class="msg-text" style="margin-top:6px">${esc(m.text)}</p>
+      <div class="msg-actions">
+        <button type="button" class="like-btn fav-btn ${m.fav ? "on" : ""}" data-fav="${idx}">★ Favorit</button>
+        ${adminMode() ? `<button type="button" class="del-btn" data-del="${idx}">Hapus</button>` : ""}
+      </div>
+    </article>`).join("") || `<div class="empty-note">Belum ada kesan.</div>`;
+  list.querySelectorAll("[data-fav]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const m = state.kesan[Number(el.dataset.fav)];
+      if (!m) return;
+      m.fav = !m.fav;
+      save();
+      renderKesan();
+      if (sbConnected && m.id) { try { await sbPatch("kesan", m.id, { fav: m.fav }); } catch (e) {} }
+    });
+  });
+  list.querySelectorAll("[data-del]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const m = state.kesan[Number(el.dataset.del)];
+      if (m && m.id && sbConnected) { try { await sbDelete("kesan", m.id); } catch (e) {} }
+      state.kesan.splice(Number(el.dataset.del), 1);
+      save();
+      renderKesan();
+    });
+  });
+}
+$("kesanForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("kesanText").value.trim();
+  if (!text) return;
+  const item = {
+    id: uid(),
+    name: $("kesanName").value.trim(),
+    text: text,
+    rating: kesanRating,
+    ts: Date.now(),
+    fav: false
+  };
+  if (sbConnected) {
+    try {
+      const rows = await sbPost("kesan", { name: item.name || null, text: text, rating: kesanRating });
+      if (rows && rows[0]) { item.id = rows[0].id; item.ts = Date.parse(rows[0].created_at); }
+    } catch (err) {}
+  }
+  state.kesan.unshift(item);
+  save();
+  $("kesanName").value = "";
+  $("kesanText").value = "";
+  kesanRating = 0;
+  renderStars();
+  renderKesan();
+});
+
+/* ================= Instan (kamera lokal) ================= */
+let camStream = null;
+let viewerIdx = -1;
+function stopCamera() {
+  if (camStream) {
+    camStream.getTracks().forEach((t) => t.stop());
+    camStream = null;
+  }
+  $("camVideo").hidden = true;
+}
+async function startCamera() {
+  const msg = $("camMsg");
+  msg.hidden = false;
+  msg.querySelector("p").textContent = "Menyalakan kamera…";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.querySelector("p").textContent = "Kamera tidak tersedia di browser ini. Pilih foto lewat tombol “Dari galeri”.";
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+    const v = $("camVideo");
+    v.srcObject = camStream;
+    v.hidden = false;
+    msg.hidden = true;
+    await v.play().catch(() => {});
+  } catch (err) {
+    msg.querySelector("p").textContent = "Kamera tidak bisa dibuka (izin ditolak?). Pilih foto lewat tombol “Dari galeri”.";
+  }
+}
+function canvasFromImage(img, maxSide) {
+  const scale = Math.min(1, maxSide / Math.max(img.videoWidth || img.width || 1, img.videoHeight || img.height || 1));
+  const w = Math.max(1, Math.round((img.videoWidth || img.width) * scale));
+  const h = Math.max(1, Math.round((img.videoHeight || img.height) * scale));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  c.getContext("2d").drawImage(img, 0, 0, w, h);
+  return c;
+}
+async function addInstan(canvas) {
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+  const item = { id: uid(), src: dataUrl, ts: Date.now() };
+  if (sbConnected) {
+    try {
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+      const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      const up = await fetch(SB_URL + "/storage/v1/object/instan/" + path, {
+        method: "POST",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "image/jpeg" },
+        body: blob
+      });
+      if (!up.ok) throw new Error("storage " + up.status);
+      const url = SB_URL + "/storage/v1/object/public/instan/" + path;
+      const rows = await sbPost("instans", { url: url });
+      if (rows && rows[0]) { item.id = rows[0].id; item.src = url; }
+    } catch (e) {
+      try {
+        const rows = await sbPost("instans", { image_data: dataUrl });
+        if (rows && rows[0]) item.id = rows[0].id;
+      } catch (e2) { /* tetap simpan lokal */ }
+    }
+  }
+  state.instans.unshift(item);
+  if (state.instans.length > 40) state.instans.length = 40;
+  save();
+  renderGallery();
+}
+function renderGallery() {
+  const gal = $("instanGallery");
+  gal.innerHTML = state.instans.length
+    ? state.instans.map((p, i) => `<button type="button" class="thumb" data-photo="${i}" aria-label="Foto ${i + 1}"><img class="thumb" src="${p.src}" alt="" /></button>`).join("")
+    : `<span class="gal-empty">Belum ada foto. Ambil dengan tombol lingkaran atau pilih dari galeri.</span>`;
+  gal.querySelectorAll("[data-photo]").forEach((el) => {
+    el.addEventListener("click", () => openViewer(Number(el.dataset.photo)));
+  });
+}
+function openViewer(idx) {
+  const p = state.instans[idx];
+  if (!p) return;
+  viewerIdx = idx;
+  $("viewerImg").src = p.src;
+  $("viewerDownload").href = p.src;
+  $("photoViewer").hidden = false;
+}
+$("viewerClose").addEventListener("click", () => { $("photoViewer").hidden = true; viewerIdx = -1; });
+$("viewerDelete").addEventListener("click", async () => {
+  if (viewerIdx < 0) return;
+  const p = state.instans[viewerIdx];
+  if (p && sbConnected) {
+    if (p.id) { try { await sbDelete("instans", p.id); } catch (e) {} }
+    const marker = "/storage/v1/object/public/instan/";
+    const at = (p.src || "").indexOf(marker);
+    if (at > -1) {
+      const path = decodeURIComponent(p.src.slice(at + marker.length));
+      if (path) {
+        try {
+          await fetch(SB_URL + "/storage/v1/object/instan", {
+            method: "DELETE",
+            headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ prefixes: [path] })
+          });
+        } catch (e) {}
+      }
+    }
+  }
+  state.instans.splice(viewerIdx, 1);
+  save();
+  renderGallery();
+  $("photoViewer").hidden = true;
+  viewerIdx = -1;
+});
+$("shutterBtn").addEventListener("click", () => {
+  const v = $("camVideo");
+  if (!camStream || v.readyState < 2) {
+    $("camMsg").hidden = false;
+    $("camMsg").querySelector("p").textContent = "Kamera belum siap. Pilih foto lewat tombol “Dari galeri”.";
+    return;
+  }
+  const c = canvasFromImage(v, 1080);
+  addInstan(c);
+});
+$("pickPhotoBtn").addEventListener("click", () => $("photoFile").click());
+$("photoFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const c = canvasFromImage(img, 1080);
+    URL.revokeObjectURL(url);
+    addInstan(c);
+  };
+  img.src = url;
+});
+$("instanBtn").addEventListener("click", () => {
+  $("instanOverlay").hidden = false;
+  renderGallery();
+  startCamera();
+});
+$("instanClose").addEventListener("click", () => {
+  stopCamera();
+  $("instanOverlay").hidden = true;
+  $("photoViewer").hidden = true;
+});
+
+/* ================= Render awal ================= */
+function renderAll() {
+  applyMode();
+  renderGroups();
+  renderRundown();
+  renderAnon();
+  renderKesan();
+  renderGallery();
+  renderStars();
+  applySettings();
+}
+renderAll();
+showTab(visibleTabs().includes("info") ? "info" : (visibleTabs()[0] || "info"));
+loadRemote();
+setInterval(() => {
+  const ae = document.activeElement;
+  const typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
+  if (sbConnected && !typing && document.visibilityState === "visible") loadRemote();
+}, 30000);
+</script>
+</body>
+</html>
