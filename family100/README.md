@@ -52,11 +52,16 @@ Catatan: akun ini gerbang lokal per perangkat (hash SHA-256 di
 Siapa pun yang memegang perangkat bisa menghapus data lokal lewat
 browser; proteksi sungguhan butuh backend (mis. Supabase Auth).
 
-Jalankan dari folder `gensora` (induk):
+Folder ini mandiri (punya `supabase-config.js` dan `assets/logo.png`
+sendiri) dan adalah satu-satunya yang dideploy ke Netlify
+(`publish = "family100"` di `netlify.toml` repo) — dashboard
+Gensora di folder induk tidak ikut terdeploy.
+
+Jalankan lokal dari folder ini saja:
 
 ```powershell
-cd C:\DATA\10-Dokumen\gensora
+cd C:\DATA\10-Dokumen\gensora\family100
 python -m http.server 8080
 ```
 
-Lalu buka <http://localhost:8080/family100/>.
+Lalu buka <http://localhost:8080/>.

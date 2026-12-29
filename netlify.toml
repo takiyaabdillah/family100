@@ -1,7 +1,6 @@
-# Netlify — situs statis tanpa build.
-# Publish directory adalah root repo (dashboard di /, game di /family100/).
-# Path relatif antar-folder (../supabase-config.js, ../assets/logo.png)
-# tetap bekerja dengan struktur ini.
+# Netlify — deploy khusus game Family 100 saja.
+# Dashboard Gensora di root repo sengaja TIDAK ikut terdeploy.
+# Folder family100 mandiri (punya supabase-config.js & assets/logo.png sendiri).
 [build]
-  publish = "."
+  publish = "family100"
   command = ""
