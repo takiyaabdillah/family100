@@ -11,8 +11,9 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   fisik; layar menampilkan 1 soal, tombol *Tampilkan Jawaban*
   membuka jawaban, grup yang salah ditandai di satu kotak (−50),
   grup benar +poin penuh soal. Tanpa kotak isian, tanpa Hint.
-- Tampilan **persegi 1:1** — panggung mengisi sisi terpendek layar
-  dan semua ukurannya diskalakan per `vmin` agar muat di persegi
+- Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
+  kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak
+  melebar jauh. Semua ukuran di dalamnya diskalakan per `vmin`
 - Huruf acak di bawah **tidak** dibuat — diganti **kotak isian**:
   ketik jawaban lalu tekan **Jawab** (atau Enter)
 - Jawaban benar → terbuka di papan jawaban atas + poin survei
