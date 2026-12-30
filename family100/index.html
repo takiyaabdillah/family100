@@ -106,6 +106,13 @@
   }
   .ans-row.revealed{animation:flipIn .45s ease both}
   @keyframes flipIn{from{transform:rotateX(82deg);opacity:.4}to{transform:rotateX(0);opacity:1}}
+  .eye-btn{
+    flex-shrink:0;width:5.4vmin;height:5.4vmin;margin-left:auto;border-radius:50%;
+    display:grid;place-items:center;font-size:3vmin;line-height:1;cursor:pointer;
+    background:rgba(255,209,102,.22);border:1.5px solid rgba(255,209,102,.75);color:#fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.3);
+  }
+  .eye-btn:active{transform:scale(.92);background:rgba(255,209,102,.45)}
 
   /* ===== Banner pertanyaan ===== */
   .question-banner{
@@ -750,7 +757,11 @@ function renderBoard() {
       if (ci < a.hints) return `<span class="slot hint">${esc(ch)}</span>`;
       return `<span class="slot"></span>`;
     }).join("");
-    return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}</div>`;
+    const showEye = gameMode === "teams" && selectedBabak === 1 && !round.b1Revealed && !round.over;
+    const eye = showEye
+      ? `<button type="button" class="eye-btn" data-eye="${i}" aria-label="Buka jawaban ${i + 1}" title="Buka jawaban ini">👁</button>`
+      : "";
+    return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}${eye}</div>`;
   }).join("");
 }
 function esc(s) {
@@ -1127,19 +1138,41 @@ function parseBabak1Wrong(text) {
   });
   return { deductions: deductions, unmatched: unmatched };
 }
+function b1RevealAllToWrongInput() {
+  round.b1Revealed = true;
+  round.answers.forEach((a) => { a.found = true; });
+  renderBoard();
+  renderTop();
+  $("babak1WrongInput").hidden = false;
+  $("b1ActionRow").classList.add("has-wrong");
+  $("showAnswersBtn").textContent = "BERIKUTNYA";
+  $("babak1WrongInput").focus();
+  writeGameState("playing");
+  soundFanfare();
+}
+function revealBabak1Eye(i) {
+  if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 1 || round.b1Revealed) return;
+  const a = round.answers[i];
+  if (!a || a.found) return;
+  a.found = true;
+  if (round.answers.every((x) => x.found)) {
+    b1RevealAllToWrongInput();
+    return;
+  }
+  renderBoard();
+  renderTop();
+  writeGameState("playing");
+  soundCorrect();
+}
+$("board").addEventListener("click", (e) => {
+  const btn = e.target.closest ? e.target.closest("[data-eye]") : null;
+  if (!btn) return;
+  revealBabak1Eye(Number(btn.dataset.eye));
+});
 $("showAnswersBtn").addEventListener("click", () => {
   if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 1) return;
   if (!round.b1Revealed) {
-    round.b1Revealed = true;
-    round.answers.forEach((a) => { a.found = true; });
-    renderBoard();
-    renderTop();
-    $("babak1WrongInput").hidden = false;
-    $("b1ActionRow").classList.add("has-wrong");
-    $("showAnswersBtn").textContent = "BERIKUTNYA";
-    $("babak1WrongInput").focus();
-    writeGameState("playing");
-    soundFanfare();
+    b1RevealAllToWrongInput();
     return;
   }
   const parsed = parseBabak1Wrong($("babak1WrongInput").value);

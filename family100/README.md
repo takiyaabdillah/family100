@@ -8,9 +8,11 @@ sendiri** (tidak menyalin soal dari aplikasi asal).
 
 Perbedaan mekanik dari aslinya (sesuai permintaan):
 - **Babak 1 serentak offline**: 8 soal, semua grup menulis di papan
-  fisik; layar menampilkan 1 soal, tombol *Tampilkan Jawaban*
-  membuka jawaban, grup yang salah ditandai di satu kotak (−50),
-  grup benar +poin penuh soal. Tanpa kotak isian, tanpa Hint.
+  fisik; layar menampilkan 1 soal. Tombol 👁 di tiap jawaban membuka
+  jawaban itu saja, atau tombol *Tampilkan Jawaban* membuka semua —
+  setelah semua terbuka, muncul isian grup salah + tombol
+  *Berikutnya*; grup benar +poin penuh soal. Tanpa kotak isian
+  jawaban, tanpa Hint.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
   kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak
   melebar jauh. Semua ukuran di dalamnya diskalakan per `vmin`
