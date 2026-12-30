@@ -580,8 +580,8 @@
   </div>
 </div>
 
-<aside class="side-scores side-left" aria-label="Skor grup 1 sampai 5"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresLeft"></div></aside>
-<aside class="side-scores side-right" aria-label="Skor grup 6 sampai 10"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresRight"></div></aside>
+<aside class="side-scores side-left" aria-label="Skor peringkat 1 sampai 5"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresLeft"></div></aside>
+<aside class="side-scores side-right" aria-label="Skor peringkat 6 sampai 10"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresRight"></div></aside>
 
 <script src="supabase-config.js"></script>
 <script>
@@ -917,8 +917,9 @@ function renderSideScores() {
     if (rankOf[i] === 1) cls.push("leader");
     return `<div class="${cls.join(" ")}"><span class="side-rank">${rankOf[i]}</span><span class="side-name">${esc(t.name)}</span><span class="side-score">${t.score || 0}</span></div>`;
   };
-  left.innerHTML = teams.slice(0, 5).map((t, i) => row(t, i)).join("");
-  right.innerHTML = teams.slice(5).map((t, k) => row(t, k + 5)).join("");
+  // Urut tertinggi → terendah: kiri = peringkat 1–5, kanan = peringkat 6–10.
+  left.innerHTML = ranked.slice(0, 5).map((r) => row(r.t, r.i)).join("");
+  right.innerHTML = ranked.slice(5).map((r) => row(r.t, r.i)).join("");
 }
 function renderTop() {
   if (fm) {
