@@ -4,6 +4,16 @@ family100-analysis/
 
 .vercel/
 .wrangler/
+# Halaman utama dashboard Gensora di root: lokal saja, tidak di-push.
+# Repo GitHub khusus game Family 100 (folder family100/).
+/index.html
+/assets/
+/supabase-config.js
+/schema.sql
+/schema-game.sql
+/DESAIN.md
+/README.md
+/netlify.toml
 family100-deploy.zip
 node_modules/
 .DS_Store

@@ -1,6 +1,0 @@
-# Netlify — deploy khusus game Family 100 saja.
-# Dashboard Gensora di root repo sengaja TIDAK ikut terdeploy.
-# Folder family100 mandiri (punya supabase-config.js & assets/logo.png sendiri).
-[build]
-  publish = "family100"
-  command = ""
