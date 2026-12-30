@@ -3,8 +3,9 @@
 Dokumen desain sebelum implementasi. Sumber kebenaran:
 `rd family 100.docx` (rundown acara 60 menit, 5 babak) dan
 `Rd+bank soal gensora.docx` (bank soal per babak). Keputusan yang
-mengunci rancangan ini: **10 kelompok**, **Babak 5 ditahan** (masih
-revisi), akun untuk **Admin**, **Peserta**, dan **Layar Proyektor**.
+mengunci rancangan ini: **10 kelompok**, akun untuk **Admin**,
+**Peserta**, dan **Layar Proyektor**. (Babak 5 semula ditahan;
+diaktifkan lewat dokumen revisi `Rd+bank soal gensora (1).docx`.)
 
 ## 1. Peran dan akses
 
@@ -39,7 +40,9 @@ termasuk **GRANT untuk role `anon`/`authenticated`** pada tabel v1
 - `app_accounts` (id, username unique, display_name, role, salt, pass_hash)
   — seed 3 akun di atas.
 - `game_questions` (id, babak 1–5, question, answers jsonb
-  `[{text,points}]`, sort) — Babak 5 disiapkan kosong/arsip, tidak dipakai.
+  `[{text,points}]`, sort) — Babak 1–4 dimuat dari sini; set Fast Money
+  Babak 5 disimpan di `bank-soal.json` kunci `"5"` (sets A/B/C +
+  tiebreak), bukan sebagai pool soal biasa.
 - `game_teams` (id, name, sort) — seed **10 kelompok**: Kelompok 1–10.
 - `game_state` (id=1: babak, question_text, revealed jsonb
   `[{text,points}]`, scores jsonb `{teamId: total}`, phase) — dikirim
@@ -52,7 +55,7 @@ Babak 1 = 8, Babak 2 = 10, Babak 3 = 10, Babak 4 = 8 soal), tim dari
 (termasuk Babak 1 soal ke-6 = 85, Babak 3 soal ke-3 = 110 & ke-5 = 75,
 Babak 4 soal ke-1 = 90) — admin bisa memperbaikinya di Panel Admin.
 
-## 3. Mode permainan (Babak 1–4; Babak 5 ditahan)
+## 3. Mode permainan (Babak 1–5)
 
 Sumber aturan: `rd family 100.docx`. Adaptasi digital satu perangkat +
 proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
@@ -88,10 +91,19 @@ proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
   jawaban bergiliran per anggota (Anggota ke-1, ke-2, …). Jawaban duplikat
   (sudah terbuka / sudah pernah salah ditebak tim itu) hanya diingatkan,
   tanpa strike. Salah baru = strike tim.
-- **Babak 5 — Grand Final: DITAHAN.** Tidak dibuat menunya selain penanda
-  “Segera”. Aturan poin ×2 dan Fast Money (2 wakil, 5 detik/soal, 40 poin)
-  ikut ditahan sampai revisi selesai; set soalnya sengaja belum
-  diimpor (tetap di dokumen sumber) bila kelak diaktifkan.
+- **Babak 5 — Grand Final: Fast Money** (aktif sejak dokumen revisi):
+  2 grup skor tertinggi (default dropdown, bisa diganti operator),
+  masing-masing 2 perwakilan. Pemain 1 menjawab 5 soal set terpilih
+  (A utama / B cadangan / C Gen Z), lalu Pemain 2 menjawab 5 soal yang
+  sama tanpa mendengar jawaban Pemain 1 bila memungkinkan. Maks. 5
+  detik per soal (timer visual + tombol “Waktu Habis”; operator
+  mengetik jawaban yang diucapkan pemain). **40 poin per jawaban
+  benar unik per grup** — jawaban sama oleh Pemain 2 tidak dihitung
+  dua kali; target maksimal 200 per grup, masuk skor kumulatif.
+  Papan menampilkan hasil per soal untuk kedua finalis. Seri →
+  tie-breaker bergantian dari 10 soal cadangan (poin TB tidak masuk
+  skor kumulatif); bila tetap seri, penentu skor kumulatif tertinggi.
+  Setelah selesai tampil klasemen akhir dengan pemenang Fast Money.
 
 Skor tim terakumulasi lintas babak di `game_state.scores` dan ditampilkan
 proyektor. Mode single-player (latihan, tanpa tim) tetap ada dari menu
@@ -109,8 +121,8 @@ tiap 5 detik. Dioperasikan dari perangkat terpisah yang diproyeksikan.
 1. `schema-game.sql` (GRANT + tabel akun/soal/tim/state + seed akun & tim)
 2. Dashboard: login akun DB (fallback lokal), item menu Proyektor + overlay proyektor
 3. Game: muat bank soal per babak + tim dari Supabase (fallback `bank-soal.json`/lokal),
-   pemilih Babak 1–4 di menu Utama (Babak 5 nonaktif)
-4. Game: mesin tim Babak 1–4 + tulis `game_state` setiap kejadian
+   pemilih Babak 1–5 di menu Utama
+4. Game: mesin tim Babak 1–5 + tulis `game_state` setiap kejadian
 5. Panel Admin game: tab per babak untuk kelola soal + nama 10 tim (DB bila
    tersambung, lokal bila tidak), login admin via akun DB
 6. Verifikasi browser end-to-end per peran & per babak; bersihkan data uji

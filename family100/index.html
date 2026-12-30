@@ -145,6 +145,16 @@
   body.b1-revealed .controls{padding-top:1.2vmin}
   body.b1-revealed .b1-add-btn{min-height:6.2vmin;margin-bottom:1vmin}
   body.b1-revealed #showAnswersBtn{min-height:8.4vmin}
+  /* Babak 5 Fast Money: layout ringkas yang sama saat bermain. */
+  body.fm-on .question-banner{min-height:9vmin;padding:1.2vmin 2.5vmin;margin-top:1.2vmin}
+  body.fm-on .question-banner p{font-size:3.2vmin}
+  body.fm-on .topbar{gap:.7vmin;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  body.fm-on .level-pill{font-size:2.3vmin;padding:.7vmin 3vmin}
+  body.fm-on .score-pill{font-size:3.8vmin;padding:.5vmin 3vmin}
+  body.fm-on .board{gap:.6vmin;padding-top:1.2vmin;padding-bottom:.4vmin}
+  body.fm-on .controls{padding-top:1.2vmin}
+  body.fm-on .answer-input{min-height:8.4vmin}
+  body.fm-on #submitBtn{min-height:8.4vmin}
   .hint-row{display:flex;justify-content:center;margin-bottom:1.6vmin}
   .hint-btn{
     display:inline-flex;align-items:center;gap:8px;min-height:7vmin;padding:1.4vmin 3vmin;border-radius:12px;
@@ -298,6 +308,26 @@
   .b1-del{flex:0 0 auto;width:6.4vmin;height:6.4vmin;border-radius:50%;background:rgba(213,45,32,.85);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:3.6vmin;font-weight:900;line-height:1}
   .b1-add-btn{flex-shrink:0;width:100%;min-height:7.4vmin;margin-bottom:1.4vmin;padding:1vmin;border-radius:1.8vmin;background:rgba(43,111,224,.35);border:1.5px dashed rgba(159,208,255,.7);color:#bfe0ff;font-size:2.4vmin;font-weight:900;letter-spacing:.06em}
   .b1-add-btn:active{transform:scale(.98)}
+  /* ===== Babak 5 Fast Money ===== */
+  .fm-setup-note{font-size:13px;line-height:1.5;color:#bfe0ff;margin:6px 0 4px}
+  .fm-set-pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .fm-set-pills .bpill{flex:1 1 30%}
+  .fm-finalist-label{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-weight:800;color:#dbeafe;font-size:14px}
+  .fm-select{flex:1;min-width:0;background:rgba(4,20,60,.88);color:#fff;border:1.5px solid rgba(159,208,255,.6);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:800}
+  .fm-turn{text-align:center;font-weight:900;color:#ffe066;font-size:2.8vmin;margin-bottom:1.2vmin;letter-spacing:.03em;line-height:1.3}
+  .fm-timer-row{display:flex;align-items:center;gap:1.5vmin;margin-bottom:1.2vmin}
+  .fm-timer-track{flex:1;height:1.6vmin;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+  #fmTimerBar{height:100%;width:100%;background:#4ade80;border-radius:99px}
+  #fmTimerBar.low{background:#f87171}
+  #fmTimerText{font-weight:900;color:#fff;min-width:8vmin;text-align:right;font-variant-numeric:tabular-nums;font-size:2.8vmin}
+  .fm-row{height:8.5vmin}
+  body.fm-on .fm-row{height:7.4vmin}
+  .fm-row .fm-ans{font-size:2.7vmin;line-height:1.15}
+  .fm-hidden{opacity:.55;font-weight:700;text-transform:none;letter-spacing:0}
+  .fm-chip{flex:0 0 auto;font-size:2vmin;font-weight:900;padding:.6vmin 1.6vmin;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#dbeafe;max-width:27vmin;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fm-chip.ok{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
+  .fm-chip.dup{background:#334155;color:#e2e8f0}
+  .fm-chip.bad{background:#b91c1c;color:#fff;border-color:#fecaca}
   .babak-pills{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;width:min(88vmin,100%)}
   .bpill{min-height:7vmin;padding:1.4vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:2.5vmin;font-weight:900}
   .bpill.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
@@ -384,6 +414,11 @@
         <button type="button" class="submit-btn" id="showAnswersBtn">TAMPILKAN JAWABAN</button>
       </div>
     </div>
+    <div id="fmBox" hidden>
+      <div id="fmTurn" class="fm-turn">—</div>
+      <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">5.0</span></div>
+      <button type="button" class="b1-add-btn" id="fmTimeoutBtn" style="margin-bottom:0">⏰ WAKTU HABIS — LEWATI SOAL</button>
+    </div>
     <div class="hint-row">
       <button type="button" class="hint-btn" id="hintBtn">💡 Hint <span id="hintCost">−10</span></button>
     </div>
@@ -406,7 +441,7 @@
       <button type="button" class="bpill" data-babak="2">Babak 2</button>
       <button type="button" class="bpill" data-babak="3">Babak 3</button>
       <button type="button" class="bpill" data-babak="4">Babak 4</button>
-      <button type="button" class="bpill" data-babak="5" disabled>Babak 5</button>
+      <button type="button" class="bpill" data-babak="5">Babak 5</button>
     </div>
     <div class="menu-list">
       <button type="button" class="menu-btn m-red" id="menuMultiBtn"><span class="m-icon">▶</span>MULAI PERMAINAN</button>
@@ -442,6 +477,16 @@
       </div>
       <div class="admin-panel">
         <h3>Tim — Babak <span id="multiBabakLabel">1</span></h3>
+        <div id="fmSetup" hidden>
+          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>2 perwakilan</b>. Setiap pemain menjawab <b>5 pertanyaan yang sama</b> (maks. 5 detik per soal). Jawaban sama dalam satu grup tidak dihitung dua kali. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup. Pemain kedua menjawab tanpa mendengar jawaban pemain pertama bila memungkinkan.</p>
+          <div class="fm-set-pills" id="fmSetPills">
+            <button type="button" class="bpill active" data-fmset="A">SET A · Utama</button>
+            <button type="button" class="bpill" data-fmset="B">SET B · Cadangan</button>
+            <button type="button" class="bpill" data-fmset="C">SET C · Gen Z</button>
+          </div>
+          <label class="fm-finalist-label">Finalis 1 <select id="fmFinalist1" class="fm-select" aria-label="Finalis 1"></select></label>
+          <label class="fm-finalist-label">Finalis 2 <select id="fmFinalist2" class="fm-select" aria-label="Finalis 2"></select></label>
+        </div>
         <div id="multiTeamList" class="multi-team-grid"></div>
         <div class="a-actions"><button type="button" class="big-btn" id="multiStartBtn">MULAI PERMAINAN</button></div>
       </div>
@@ -540,7 +585,7 @@ const $ = (id) => document.getElementById(id);
 
 /* Bank soal per babak. Sumber berprioritas: Supabase game_questions >
    bank-soal.json (hasil konversi dokumen bank soal) > pool lokal admin >
-   QUESTIONS bawaan untuk Babak 1. Babak 5 ditahan (tidak dimainkan). */
+   QUESTIONS bawaan untuk Babak 1. Babak 5 Fast Money dimuat dari bank["5"]. */
 const POOL_KEY = "gensora-family100-pool-v2";
 const LEGACY_POOL_KEY = "gensora-family100-pool-v1";
 const TEAMS_KEY = "gensora-family100-teams-v1";
@@ -576,7 +621,7 @@ function savePool() { savePoolLocal(); } // kompatibilitas pemanggil lama
 let selectedBabak = 1;
 try {
   const b = parseInt(localStorage.getItem("gensora-family100-babak") || "1", 10);
-  if (b >= 1 && b <= 4) selectedBabak = b;
+  if (b >= 1 && b <= 5) selectedBabak = b;
 } catch (e) { /* abaikan */ }
 function persistBabak() { try { localStorage.setItem("gensora-family100-babak", String(selectedBabak)); } catch (e) { /* abaikan */ } }
 function poolOf(b) { return poolByBabak[b] || []; }
@@ -671,7 +716,7 @@ function applyQuestionRows(rows) {
 }
 async function fetchBankSoal() {
   try {
-    const res = await fetch("bank-soal.json");
+    const res = await fetch("bank-soal.json", { cache: "no-cache" });
     if (!res.ok) return null;
     return await res.json();
   } catch (e) { return null; }
@@ -693,6 +738,10 @@ async function loadBankFallback() {
   });
   validateProgressPools();
   renderTop();
+}
+async function loadFastMoneyBank() {
+  const bank = await fetchBankSoal();
+  if (bank && bank["5"] && bank["5"].sets) fastMoneyData = bank["5"];
 }
 async function loadGameRemote() {
   if (!sbEnabled) return false;
@@ -781,11 +830,14 @@ function soundFanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "trian
 
 let round = null; // {qIndex, answers:[{text,points,found,hints}], strikes, roundScore, over}
 let busy = false;
+let fm = null; // Babak 5 Fast Money state (null bila bukan Fast Money)
+let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
 
 function currentQuestion() { return (poolByBabak[progress.babak] || [])[progress.order[progress.idx]]; }
 
 function renderBoard() {
   const board = $("board");
+  if (fm) { fmRenderBoard(); return; }
   if (!round) { board.innerHTML = ""; return; }
   const firstHidden = round.answers.findIndex((a) => !a.found);
   board.innerHTML = round.answers.map((a, i) => {
@@ -823,6 +875,15 @@ function renderPlayerBar() {
   }).join("");
 }
 function renderTop() {
+  if (fm) {
+    $("strikesRow").hidden = true;
+    const turn = currentFmTurn();
+    $("levelPill").textContent = fm.mode === "tb" ? "Babak 5 · Tie-Breaker" : "Babak 5 · Fast Money";
+    $("scorePill").textContent = turn && teams[turn.team] ? teams[turn.team].score : 0;
+    $("playerBar").hidden = true;
+    $("hintBtn").disabled = true;
+    return;
+  }
   $("strikesRow").hidden = gameMode === "teams" && selectedBabak === 1;
   if (gameMode === "teams" && match) {
     $("levelPill").textContent = "Babak " + selectedBabak + " · Soal " + (match.pos + 1) + "/" + match.queue.length;
@@ -879,8 +940,9 @@ function renderBabakControls() {
   $("babak2Box").hidden = !(isTeams && b === 2);
   $("buzzerBox").hidden = !(isTeams && b === 3);
   $("answerForm").hidden = isTeams && (b === 1 || b === 2);
-  document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2);
+  document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2 || b === 5);
   $("babak1Box").hidden = !(isTeams && b === 1);
+  $("fmBox").hidden = !(isTeams && b === 5 && fm);
   if (isTeams && b === 1) {
     b1ResetWrongRows();
     $("b1ActionRow").classList.remove("has-wrong");
@@ -899,11 +961,11 @@ const HISTORY_KEY = "gensora-family100-history-v1";
 let completedBabaks = [];
 try {
   const c = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
-  if (Array.isArray(c)) completedBabaks = c.filter((n) => n >= 1 && n <= 4);
+  if (Array.isArray(c)) completedBabaks = c.filter((n) => n >= 1 && n <= 5);
 } catch (e) { /* abaikan */ }
 function saveCompleted() { try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedBabaks)); } catch (e) { /* abaikan */ } }
 function firstIncompleteBabak() {
-  for (const n of [1, 2, 3, 4]) if (!completedBabaks.includes(n)) return n;
+  for (const n of [1, 2, 3, 4, 5]) if (!completedBabaks.includes(n)) return n;
   return 1;
 }
 function autoSelectBabak() {
@@ -918,7 +980,7 @@ function completeBabak(b) {
   if (!completedBabaks.includes(b)) completedBabaks.push(b);
   saveCompleted();
   renderBabakPills();
-  return [1, 2, 3, 4].every((n) => completedBabaks.includes(n));
+  return [1, 2, 3, 4, 5].every((n) => completedBabaks.includes(n));
 }
 function saveHistory(b) {
   const rec = {
@@ -941,6 +1003,8 @@ function startBabakMatch(b) {
   selectedBabak = b;
   persistBabak();
   renderBabakPills();
+  if (b !== 5 && fm) { clearFmTimer(); fm = null; document.body.classList.remove("fm-on"); }
+  if (b === 5) { startFastMoney(); return; }
   const arr = poolOf(b);
   const take = b === 2 ? 6 : b === 3 ? 5 : arr.length;
   match = { babak: b, queue: shuffle(arr.map((_, i) => i)).slice(0, Math.min(take, arr.length)), pos: 0 };
@@ -1008,6 +1072,8 @@ function finishBabakToMenu() {
   clearTimeout(endAutoTimer);
   document.body.classList.remove("in-game");
   document.body.classList.remove("b1-revealed");
+  document.body.classList.remove("fm-on");
+  clearFmTimer();
   const cycleDone = completeBabak(selectedBabak);
   saveHistory(selectedBabak);
   $("standingsScreen").hidden = true;
@@ -1309,6 +1375,244 @@ $("showAnswersBtn").addEventListener("click", () => {
   endRound("clear");
 });
 
+/* ===== Babak 5 — Grand Final Fast Money =====
+   2 grup skor tertinggi, masing-masing 2 perwakilan menjawab 5 soal yang sama.
+   40 poin per jawaban benar unik per grup (jawaban sama tidak dihitung dua kali),
+   maks. 5 detik per soal. Seri → tie-breaker bergantian. */
+const FM_POINTS = 40;
+const FM_TIME = 5;
+let fmTimerId = null;
+function fmIsCorrect(guessNorm, accepts) {
+  if (!guessNorm) return false;
+  return (accepts || []).some((raw) => {
+    const acc = normalize(raw);
+    if (!acc) return false;
+    if (guessNorm === acc) return true;
+    if (acc.length >= 6 && guessNorm.includes(acc)) return true;
+    if (guessNorm.length >= 4 && acc.includes(guessNorm)) return true;
+    return false;
+  });
+}
+function currentFmTurn() {
+  if (!fm) return null;
+  if (fm.mode === "tb") {
+    return { team: fm.tbPos % 2 === 0 ? fm.finalists[0] : fm.finalists[1], player: 1 };
+  }
+  return { team: fm.finalists[fm.turnIdx < 2 ? 0 : 1], player: (fm.turnIdx % 2) + 1 };
+}
+function currentFmQuestion() {
+  if (!fm) return null;
+  return fm.mode === "tb" ? (fm.tiebreak[fm.tbPos] || null) : (fm.questions[fm.qPos] || null);
+}
+function fmRenderBoard() {
+  const board = $("board");
+  if (!board || !fm) return;
+  const chip = (team, i) => {
+    const res = fm.results[team] ? fm.results[team][i] : null;
+    const name = teams[team] ? teams[team].name : "?";
+    if (!res) return `<span class="fm-chip">…</span>`;
+    if (res === "correct") return `<span class="fm-chip ok">${esc(name)} ✓</span>`;
+    if (res === "dup") return `<span class="fm-chip dup">${esc(name)} =</span>`;
+    if (res === "wrong") return `<span class="fm-chip bad">${esc(name)} ✗</span>`;
+    return `<span class="fm-chip bad">${esc(name)} ⏰</span>`;
+  };
+  board.innerHTML = fm.questions.map((q, i) => {
+    const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
+    const mid = anyGood ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
+    const cur = fm.mode === "fm" && i === fm.qPos ? " current" : "";
+    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
+  }).join("");
+}
+function clearFmTimer() {
+  if (fmTimerId) { clearInterval(fmTimerId); fmTimerId = null; }
+}
+function startFmTimer() {
+  clearFmTimer();
+  const bar = $("fmTimerBar"), txt = $("fmTimerText");
+  let remain = FM_TIME;
+  const draw = () => {
+    if (bar) { bar.style.width = Math.max(0, remain / FM_TIME * 100) + "%"; bar.classList.toggle("low", remain <= 2); }
+    if (txt) txt.textContent = remain.toFixed(1);
+  };
+  draw();
+  fmTimerId = setInterval(() => {
+    remain = Math.round((remain - 0.1) * 10) / 10;
+    if (remain <= 0) { draw(); fmHandleAnswer("", true); return; }
+    draw();
+  }, 100);
+}
+function fmShowQuestion() {
+  const turn = currentFmTurn();
+  const q = currentFmQuestion();
+  if (!turn || !q) return;
+  fm.busy = false;
+  if (match) match.pos = fm.mode === "tb" ? fm.tbPos : fm.qPos;
+  round = {
+    qIndex: fm.mode === "tb" ? fm.tbPos : fm.qPos,
+    answers: [{ text: q.main, points: FM_POINTS, found: false, hints: 0 }],
+    strikes: 0, roundScore: 0, over: false, qtxt: q.q, activeTeam: turn.team,
+    b1Revealed: false, b1Scored: false, wrongTeams: new Set(), lockedTeams: new Set(),
+    wrongGuesses: new Set(), memberNo: turn.player, teamGains: null
+  };
+  $("questionText").textContent = q.q;
+  $("answerInput").value = "";
+  $("answerInput").placeholder = "Ketik jawaban pemain…";
+  $("answerInput").disabled = false;
+  $("warnMsg").hidden = true;
+  $("endScreen").hidden = true;
+  const f0 = fm.finalists[0], f1 = fm.finalists[1];
+  if (fm.mode === "tb") {
+    $("fmTurn").textContent = "TIE-BREAKER " + (fm.tbPos + 1) + " — " + teams[turn.team].name + " menjawab · FM " + (fm.points[f0] || 0) + ":" + (fm.points[f1] || 0) + " · TB " + (fm.tbScores[f0] || 0) + ":" + (fm.tbScores[f1] || 0);
+  } else {
+    $("fmTurn").textContent = teams[turn.team].name + " — Pemain " + turn.player + " dari 2 · Soal " + (fm.qPos + 1) + "/5 · " + teams[f0].name + " " + (fm.points[f0] || 0) + " : " + (fm.points[f1] || 0) + " " + teams[f1].name;
+  }
+  renderBabakControls();
+  fmRenderBoard();
+  renderTop();
+  writeGameState("playing");
+  startFmTimer();
+  $("answerInput").focus();
+}
+function fmHandleAnswer(raw, timedOut) {
+  if (!fm || fm.busy || !round || round.over) return;
+  if (timedOut !== true && !String(raw || "").trim()) return;
+  fm.busy = true;
+  clearFmTimer();
+  const turn = currentFmTurn();
+  const q = currentFmQuestion();
+  const g = normalize(raw);
+  let result;
+  if (timedOut) {
+    result = "timeout";
+  } else if (fmIsCorrect(g, q.a)) {
+    if (fm.mode === "fm" && fm.counted[turn.team].has(fm.qPos)) {
+      result = "dup";
+      flashWarn("Jawaban sama — tidak dihitung dua kali");
+    } else {
+      result = "correct";
+      if (fm.mode === "fm") {
+        fm.counted[turn.team].add(fm.qPos);
+        fm.points[turn.team] += FM_POINTS;
+        teams[turn.team].score += FM_POINTS;
+        saveTeamsLocal();
+      } else {
+        fm.tbScores[turn.team] = (fm.tbScores[turn.team] || 0) + 1;
+      }
+      soundCorrect();
+    }
+    round.answers[0].found = true;
+  } else {
+    result = "wrong";
+    showBigX();
+    soundWrong();
+  }
+  if (fm.mode === "fm") fm.results[turn.team][fm.qPos] = result;
+  else fm.tbResults.push({ team: turn.team, result: result, answer: q.main });
+  fmRenderBoard();
+  renderTop();
+  writeGameState("playing");
+  setTimeout(fmAdvance, result === "correct" || result === "dup" ? 800 : 1000);
+}
+function fmAdvance() {
+  if (!fm) return;
+  fm.busy = false;
+  if (fm.mode === "tb") {
+    fm.tbPos++;
+    const f0 = fm.finalists[0], f1 = fm.finalists[1];
+    if (fm.tbPos % 2 === 0) {
+      const a = fm.tbScores[f0] || 0, b = fm.tbScores[f1] || 0;
+      if (a !== b) { fm.winner = a > b ? f0 : f1; finishFastMoney(); return; }
+    }
+    if (fm.tbPos >= fm.tiebreak.length) {
+      const ca = teams[f0].score || 0, cb = teams[f1].score || 0;
+      fm.winner = ca === cb ? null : (ca > cb ? f0 : f1);
+      finishFastMoney();
+      return;
+    }
+    fmShowQuestion();
+    return;
+  }
+  fm.qPos++;
+  if (fm.qPos >= fm.questions.length) {
+    fm.qPos = 0;
+    fm.turnIdx++;
+    if (fm.turnIdx >= 4) { finishFastMoney(); return; }
+  }
+  fmShowQuestion();
+}
+function finishFastMoney() {
+  clearFmTimer();
+  const f0 = fm.finalists[0], f1 = fm.finalists[1];
+  const p0 = fm.points[f0] || 0, p1 = fm.points[f1] || 0;
+  if (fm.mode !== "tb" && p0 === p1 && (fm.tiebreak || []).length) {
+    fm.mode = "tb";
+    fm.tbPos = 0;
+    fm.tbScores = { [f0]: 0, [f1]: 0 };
+    fm.tbResults = [];
+    flashWarn("Skor Fast Money seri — lanjut tie-breaker!");
+    fmShowQuestion();
+    return;
+  }
+  if (fm.mode !== "tb") fm.winner = p0 === p1 ? null : (p0 > p1 ? f0 : f1);
+  const winName = fm.winner === null || fm.winner === undefined ? "Seri" : teams[fm.winner].name;
+  let detail = "Fast Money (Set " + fm.setKey + "): " + teams[f0].name + " " + p0 + " — " + p1 + " " + teams[f1].name;
+  if (fm.mode === "tb") detail += " · Tie-breaker " + (fm.tbScores[f0] || 0) + ":" + (fm.tbScores[f1] || 0);
+  document.body.classList.remove("fm-on");
+  fm = null;
+  showStandingsPage();
+  $("standingsTitle").textContent = "BABAK 5 — " + winName + " (FM " + p0 + ":" + p1 + ")";
+  const d = document.createElement("div");
+  d.className = "stand-row";
+  d.innerHTML = `<span class="stand-name" style="text-align:center">${esc(detail)}</span>`;
+  $("standingsList").prepend(d);
+  writeGameState("round-end");
+  soundFanfare();
+}
+function startFastMoney() {
+  clearFmTimer();
+  const setBtn = document.querySelector("#fmSetPills .bpill.active");
+  const setKey = setBtn && setBtn.dataset.fmset ? setBtn.dataset.fmset : "A";
+  const ranked = teams.map((t, i) => i).sort((a, b) => (teams[b].score || 0) - (teams[a].score || 0));
+  let f1 = Number($("fmFinalist1") ? $("fmFinalist1").value : NaN);
+  let f2 = Number($("fmFinalist2") ? $("fmFinalist2").value : NaN);
+  if (!(f1 >= 0 && f1 < teams.length)) f1 = ranked[0];
+  if (!(f2 >= 0 && f2 < teams.length) || f2 === f1) f2 = ranked.find((i) => i !== f1);
+  const questions = ((fastMoneyData.sets || {})[setKey] || []);
+  if (!questions.length) { flashWarn("Soal Fast Money belum termuat — tunggu sebentar lalu coba lagi"); return; }
+  match = { babak: 5, queue: questions.map((_, i) => i), pos: 0 };
+  gameMode = "teams";
+  document.body.classList.add("fm-on");
+  fm = {
+    mode: "fm", setKey: setKey, questions: questions, tiebreak: fastMoneyData.tiebreak || [],
+    finalists: [f1, f2], turnIdx: 0, qPos: 0,
+    points: { [f1]: 0, [f2]: 0 },
+    counted: { [f1]: new Set(), [f2]: new Set() },
+    results: { [f1]: Array(questions.length).fill(null), [f2]: Array(questions.length).fill(null) },
+    tbPos: 0, tbScores: { [f1]: 0, [f2]: 0 }, tbResults: [], winner: null, busy: false
+  };
+  $("multiScreen").hidden = true;
+  $("startScreen").hidden = true;
+  $("endScreen").hidden = true;
+  $("standingsScreen").hidden = true;
+  fmShowQuestion();
+}
+function populateFmSetup() {
+  const s1 = $("fmFinalist1"), s2 = $("fmFinalist2");
+  if (!s1 || !s2) return;
+  const ranked = teams.map((t, i) => i).sort((a, b) => (teams[b].score || 0) - (teams[a].score || 0));
+  const fill = (sel, def) => {
+    sel.innerHTML = teams.map((t, i) => `<option value="${i}"${i === def ? " selected" : ""}>${esc(t.name)} · ${t.score || 0}</option>`).join("");
+  };
+  fill(s1, ranked[0]);
+  fill(s2, ranked[1]);
+}
+document.querySelectorAll("#fmSetPills .bpill").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#fmSetPills .bpill").forEach((x) => x.classList.toggle("active", x === b));
+  });
+});
+$("fmTimeoutBtn").addEventListener("click", () => { if (fm) fmHandleAnswer("", true); });
+
 function showBigX() {
   const x = $("bigX");
   x.classList.remove("show");
@@ -1320,6 +1624,7 @@ $("answerForm").addEventListener("submit", (e) => {
   if (!round || round.over || busy) return;
   const guess = normalize($("answerInput").value);
   if (!guess) return;
+  if (fm && selectedBabak === 5) { fmHandleAnswer($("answerInput").value, false); return; }
   const isTeams = gameMode === "teams" && match;
   if (isTeams && selectedBabak === 1) return; // Babak 1 tanpa kotak isian
   if (isTeams && selectedBabak === 3 && round.activeTeam === null) {
@@ -1433,7 +1738,7 @@ let match = null;
 function renderBabakPills() {
   document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
     const n = Number(b.dataset.babak);
-    b.disabled = n === 5 || completedBabaks.includes(n);
+    b.disabled = completedBabaks.includes(n);
     b.classList.toggle("active", n === selectedBabak && !completedBabaks.includes(n));
   });
   const lbl = $("multiBabakLabel");
@@ -1441,6 +1746,10 @@ function renderBabakPills() {
 }
 function renderTeamListPanel() {
   $("multiBabakLabel").textContent = selectedBabak;
+  const isFm = selectedBabak === 5;
+  $("fmSetup").hidden = !isFm;
+  $("multiTeamList").style.display = isFm ? "none" : "";
+  if (isFm) populateFmSetup();
   $("multiTeamList").innerHTML = teams.map((t, i) => `
     <div class="multi-team-cell">
       <input class="a-field" data-multiteam="${i}" type="text" maxlength="30" value="${esc(t.name)}" aria-label="Nama tim ${i + 1}" />
@@ -1463,7 +1772,7 @@ async function saveMultiTeamNames() {
 $("menuMultiBtn").addEventListener("click", () => { renderTeamListPanel(); $("multiScreen").hidden = false; });
 $("multiBack").addEventListener("click", () => { $("multiScreen").hidden = true; });
 $("multiStartBtn").addEventListener("click", async () => {
-  await saveMultiTeamNames();
+  if (selectedBabak !== 5) await saveMultiTeamNames();
   startBabakMatch(selectedBabak);
 });
 document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
@@ -1733,7 +2042,7 @@ window.__fam100 = {
     idx: progress.idx, score: progress.score, strikes: round ? round.strikes : null,
     found: round ? round.answers.filter((a) => a.found).length : null,
     over: round ? round.over : null,
-    question: round ? ((gameMode === "teams" && match) ? poolOf(selectedBabak)[match.queue[match.pos]].q : currentQuestion().q) : null,
+    question: round ? round.qtxt : null,
     answers: round ? round.answers.map((a) => a.text) : [],
     mode: gameMode, babak: selectedBabak,
     teams: teams.map((t) => ({ name: t.name, score: t.score || 0 })),
@@ -1747,6 +2056,7 @@ updateStartNote();
 renderBabakPills();
 renderTop();
 loadBankFallback();
+loadFastMoneyBank();
 loadGameRemote();
 </script>
 </body>

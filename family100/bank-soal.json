@@ -866,5 +866,216 @@
     ]
    ]
   }
- ]
+ ],
+ "5": {
+  "sets": {
+   "A": [
+    {
+     "q": "Sayang terhadap saudara dan menghormati kepada saudara yang lebih tua, perilaku tersebut merupakan wujud praktik dari karakter?",
+     "main": "Akhlaqul karimah, menggagumkan dan saling memperhatikan",
+     "a": [
+      "Akhlaqul karimah",
+      "Menggagumkan",
+      "Saling memperhatikan"
+     ]
+    },
+    {
+     "q": "Apa empat Tali Keimanan?",
+     "main": "Bersyukur, Mempersungguh, Mengagungkan, Berdoa",
+     "a": [
+      "Bersyukur",
+      "Mempersungguh",
+      "Mengagungkan",
+      "Berdoa"
+     ]
+    },
+    {
+     "q": "Menyelesaikan kuliahnya dengan tepat waktu dengan hasil yang cumlaude / lulus dengan pujian, perilaku tersebut merupakan wujud praktik dari karakter?",
+     "main": "Benar, Kurup, Janji",
+     "a": [
+      "Benar",
+      "Kurup",
+      "Janji"
+     ]
+    },
+    {
+     "q": "Sebutkan poin nomer 3 dari 4 maqodirullah?",
+     "main": "Jika mendapat cobaan: sabar",
+     "a": [
+      "Sabar",
+      "Jika mendapat cobaan sabar",
+      "Mendapat cobaan sabar"
+     ]
+    },
+    {
+     "q": "Julukan nabi muhammad sebelum menjadi seorang rosul adalah?",
+     "main": "Al Amin",
+     "a": [
+      "Al Amin",
+      "Al-Amin"
+     ]
+    }
+   ],
+   "B": [
+    {
+     "q": "Siapa nama wakil presiden Indonesia Ketika megawati menjabat jadi presiden?",
+     "main": "Hamzah Haz",
+     "a": [
+      "Hamzah Haz",
+      "Hamzah haz"
+     ]
+    },
+    {
+     "q": "Siapa ketua DPP LDII?",
+     "main": "H. Dody taufiq",
+     "a": [
+      "Dody Taufiq",
+      "H. Dody taufiq"
+     ]
+    },
+    {
+     "q": "Pada tanggal berapa umat islam melaksanakan hari raya idhul adha?",
+     "main": "10 Zulhijah",
+     "a": [
+      "10 Zulhijah",
+      "10 Dzulhijjah"
+     ]
+    },
+    {
+     "q": "Bacakan doa Ketika memakai pakaian!",
+     "main": "Allahumma inni as'aluka min khairihi",
+     "a": [
+      "Allahumma"
+     ]
+    },
+    {
+     "q": "Sebutkan huruf ikhfa syafawi!",
+     "main": "Ba",
+     "a": [
+      "Ba"
+     ]
+    }
+   ],
+   "C": [
+    {
+     "q": "Aplikasi yang paling sering dibuka?",
+     "main": "WhatsApp",
+     "a": [
+      "WhatsApp"
+     ]
+    },
+    {
+     "q": "Benda yang wajib dibawa saat keluar?",
+     "main": "HP",
+     "a": [
+      "HP",
+      "Handphone"
+     ]
+    },
+    {
+     "q": "Makanan yang disukai hampir semua orang?",
+     "main": "Mi instan",
+     "a": [
+      "Mi instan",
+      "Mie instan"
+     ]
+    },
+    {
+     "q": "Alasan terlambat datang?",
+     "main": "Bangun kesiangan",
+     "a": [
+      "Bangun kesiangan",
+      "Kesiangan"
+     ]
+    },
+    {
+     "q": "Hal yang dicari saat lapar?",
+     "main": "Makanan",
+     "a": [
+      "Makanan"
+     ]
+    }
+   ]
+  },
+  "tiebreak": [
+   {
+    "q": "Di gua apakah Nabi Muhammad menerima wahyu pertama?",
+    "main": "Gua Hira",
+    "a": [
+     "Gua Hira",
+     "Hira"
+    ]
+   },
+   {
+    "q": "Apa nama surah pertama dalam susunan mushaf Al-Qur’an?",
+    "main": "Al-Fatihah",
+    "a": [
+     "Al-Fatihah",
+     "Al Fatihah"
+    ]
+   },
+   {
+    "q": "Apa surah terpanjang dalam Al-Qur’an?",
+    "main": "Al-Baqarah",
+    "a": [
+     "Al-Baqarah",
+     "Al Baqarah"
+    ]
+   },
+   {
+    "q": "Apa surah terpendek dalam Al-Qur’an berdasarkan jumlah ayat?",
+    "main": "Al-Kautsar",
+    "a": [
+     "Al-Kautsar",
+     "Al Kautsar"
+    ]
+   },
+   {
+    "q": "Siapa nama ibu Nabi Muhammad?",
+    "main": "Aminah binti Wahb",
+    "a": [
+     "Aminah binti Wahb",
+     "Aminah"
+    ]
+   },
+   {
+    "q": "Siapa nama ayah Nabi Muhammad?",
+    "main": "Abdullah bin Abdul Muthalib",
+    "a": [
+     "Abdullah bin Abdul Muthalib",
+     "Abdullah"
+    ]
+   },
+   {
+    "q": "Apa gelar Abu Bakar?",
+    "main": "Ash-Shiddiq",
+    "a": [
+     "Ash-Shiddiq",
+     "Ash Shiddiq"
+    ]
+   },
+   {
+    "q": "Apa gelar Umar bin Khattab?",
+    "main": "Al-Faruq",
+    "a": [
+     "Al-Faruq",
+     "Al Faruq"
+    ]
+   },
+   {
+    "q": "Apa nama sumur terkenal di dekat Masjidil Haram?",
+    "main": "Zamzam",
+    "a": [
+     "Zamzam"
+    ]
+   },
+   {
+    "q": "Malam apakah yang lebih baik daripada seribu bulan?",
+    "main": "Lailatul Qadar",
+    "a": [
+     "Lailatul Qadar"
+    ]
+   }
+  ]
+ }
 }
