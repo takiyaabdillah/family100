@@ -71,7 +71,10 @@ proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
   klasemen semua grup urut tertinggi, lalu kembali ke menu utama
   dengan skor terbawa ke babak berikutnya. Tombol babak yang sudah
   selesai meredup/nonaktif sampai satu siklus babak selesai (baru
-  bisa diulang). Tiap babak selesai dicatat ke `game_history`
+  bisa diulang). Pilihan babak otomatis menunjuk babak yang belum
+  selesai pertama (pertama main Babak 1; setelah Babak 1 selesai
+  pindah ke Babak 2) dan tetap bisa diganti manual lewat pill.
+  Tiap babak selesai dicatat ke `game_history`
   (riwayat database, bisa dihapus dari Panel Pengaturan).
 - **Babak 2 — Adu Survei**: bentuk serentak. Satu pertanyaan tampil (juga di
   proyektor, papan masih tertutup), tiap tim mengetik satu jawaban pada

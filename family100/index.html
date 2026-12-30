@@ -902,6 +902,18 @@ try {
   if (Array.isArray(c)) completedBabaks = c.filter((n) => n >= 1 && n <= 4);
 } catch (e) { /* abaikan */ }
 function saveCompleted() { try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedBabaks)); } catch (e) { /* abaikan */ } }
+function firstIncompleteBabak() {
+  for (const n of [1, 2, 3, 4]) if (!completedBabaks.includes(n)) return n;
+  return 1;
+}
+function autoSelectBabak() {
+  selectedBabak = firstIncompleteBabak();
+  persistBabak();
+  renderBabakPills();
+}
+// Pertama main: babak yang belum selesai pertama (awal permainan Babak 1)
+// otomatis terpilih — tetap bisa diganti kapan saja lewat pill babak.
+autoSelectBabak();
 function completeBabak(b) {
   if (!completedBabaks.includes(b)) completedBabaks.push(b);
   saveCompleted();
@@ -1013,6 +1025,8 @@ function finishBabakToMenu() {
     renderBabakPills();
     updateStartNote();
   }
+  // Otomatis pindah ke babak belum selesai berikutnya (Babak 1 selesai → Babak 2).
+  autoSelectBabak();
 }
 $("standingsBackBtn").addEventListener("click", finishBabakToMenu);
 function endRound(reason) {
@@ -1453,8 +1467,10 @@ $("multiStartBtn").addEventListener("click", async () => {
   startBabakMatch(selectedBabak);
 });
 document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
-  if (b.disabled) return;
+  // Listener dipasang ke semua pill; pill nonaktif ditolak di handler,
+  // supaya pill yang dibuka lagi setelah reset tetap bisa diklik.
   b.addEventListener("click", () => {
+    if (b.disabled) return;
     selectedBabak = Number(b.dataset.babak);
     persistBabak();
     renderBabakPills();
@@ -1626,6 +1642,7 @@ $("clearHistoryBtn").addEventListener("click", async () => {
   // Reset total: kunci babak selesai dibuka, skor grup & progres kembali 0
   completedBabaks = [];
   saveCompleted();
+  autoSelectBabak();
   teams.forEach((t) => { t.score = 0; });
   saveTeamsLocal();
   progress = { score: 0, babak: selectedBabak, order: shuffle(poolOf(selectedBabak).map((_, i) => i)), idx: 0 };
