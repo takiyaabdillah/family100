@@ -1826,10 +1826,11 @@ function renderBabakPills() {
 function renderTeamListPanel() {
   $("multiBabakLabel").textContent = selectedBabak;
   const isFm = selectedBabak === 5;
-  $("fmSetup").hidden = !isFm;
-  $("multiTeamList").style.display = isFm ? "none" : "";
-  if (isFm) populateFmSetup();
   const isB2 = selectedBabak === 2;
+  $("fmSetup").hidden = !isFm;
+  // Babak 2 & 5 tidak butuh grid isian nama grup di layar mulai.
+  $("multiTeamList").style.display = (isFm || isB2) ? "none" : "";
+  if (isFm) populateFmSetup();
   $("b2Setup").hidden = !isB2;
   if (isB2) renderB2Assignment();
   $("multiTeamList").innerHTML = teams.map((t, i) => `
@@ -1854,7 +1855,7 @@ async function saveMultiTeamNames() {
 $("menuMultiBtn").addEventListener("click", () => { renderTeamListPanel(); $("multiScreen").hidden = false; });
 $("multiBack").addEventListener("click", () => { $("multiScreen").hidden = true; });
 $("multiStartBtn").addEventListener("click", async () => {
-  if (selectedBabak !== 5) await saveMultiTeamNames();
+  if (selectedBabak !== 5 && selectedBabak !== 2) await saveMultiTeamNames();
   startBabakMatch(selectedBabak);
 });
 document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
