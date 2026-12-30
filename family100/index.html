@@ -382,10 +382,6 @@
   .profile-chip{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:14px;z-index:35;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.4);max-width:34vmin}
   .profile-chip .pav{font-size:17px;flex-shrink:0}
   .profile-chip .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .player-bar{position:relative;z-index:3;display:flex;gap:2vmin;justify-content:center;padding:1.2vmin 4vmin 0;flex-shrink:0}
-  #playerBar{display:none !important}
-  .pchip{padding:1.2vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.65);border:1.5px solid rgba(255,255,255,.3);font-size:2.6vmin;font-weight:900;color:rgba(255,255,255,.75)}
-  .pchip.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .avatar-choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
   .avatar-btn{width:52px;height:52px;font-size:26px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);display:grid;place-items:center}
   .avatar-btn.sel{border-color:#ffd166;background:rgba(255,209,102,.18)}
@@ -411,8 +407,6 @@
       </div>
     </div>
   </div>
-
-  <div class="player-bar" id="playerBar" hidden></div>
 
   <div class="board" id="board" aria-label="Papan jawaban"></div>
 
@@ -933,16 +927,6 @@ function esc(s) {
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
 }
-function renderPlayerBar() {
-  const pb = $("playerBar");
-  if (!pb) return;
-  if (gameMode !== "teams" || !match || selectedBabak === 1) { pb.hidden = true; return; }
-  pb.hidden = false;
-  pb.innerHTML = teams.map((t, i) => {
-    const active = round && round.activeTeam === i;
-    return `<span class="pchip${active ? " active" : ""}">${esc(t.name)}: ${t.score || 0}</span>`;
-  }).join("");
-}
 function renderSideScores() {
   const left = $("sideScoresLeft"), right = $("sideScoresRight");
   if (!left || !right) return;
@@ -966,7 +950,6 @@ function renderTop() {
     const turn = currentFmTurn();
     $("levelPill").textContent = fm.mode === "tb" ? "Babak 5 · Tie-Breaker" : "Babak 5 · Fast Money";
     $("scorePill").textContent = turn && teams[turn.team] ? teams[turn.team].score : 0;
-    $("playerBar").hidden = true;
     $("hintBtn").disabled = true;
     renderSideScores();
     return;
@@ -980,12 +963,9 @@ function renderTop() {
     $("scorePill").textContent = selectedBabak === 1 && round
       ? round.answers.reduce((s, a) => s + a.points, 0)
       : (teams[at] ? teams[at].score : 0);
-    renderPlayerBar();
   } else {
     $("levelPill").textContent = "Level " + (progress.idx + 1) + " / " + poolOf(progress.babak).length;
     $("scorePill").textContent = progress.score;
-    const pb = $("playerBar");
-    if (pb) pb.hidden = true;
   }
   document.querySelectorAll(".strike-box").forEach((el, i) => {
     el.classList.toggle("hit", !!round && i < round.strikes);
