@@ -122,6 +122,12 @@
     box-shadow:0 6px 16px rgba(0,0,0,.35);
   }
   .question-banner p{font-size:4.2vmin;font-weight:900;line-height:1.35;color:#451a03;text-shadow:none}
+  /* Di layar potret (HP berdiri) card soal hanya selebar setengah layar
+     dan rata tengah; di layar lebar tetap penuh agar soal panjang
+     tidak berhimpit. */
+  @media (orientation:portrait){
+    .question-banner{width:50%;align-self:center}
+  }
 
   /* ===== Kontrol bawah: kotak isian (pengganti huruf acak) ===== */
   .controls{position:relative;z-index:3;margin-top:auto;padding:1.8vmin 4vmin calc(10px + env(safe-area-inset-bottom,0px));flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
