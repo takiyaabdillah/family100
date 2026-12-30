@@ -328,6 +328,27 @@
   .fm-chip.ok{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .fm-chip.dup{background:#334155;color:#e2e8f0}
   .fm-chip.bad{background:#b91c1c;color:#fff;border-color:#fecaca}
+  /* Babak 2 — undian nomor soal per grup */
+  .b2-assign-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .b2-assign-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(159,208,255,.35);border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px}
+  .b2-assign-item b{color:#ffd166;font-variant-numeric:tabular-nums}
+  /* Papan skor samping untuk tepian kiri-kanan panggung di layar lebar */
+  .side-scores{display:none}
+  @media (min-width:1200px) and (orientation:landscape){
+    .side-scores{display:flex;flex-direction:column;gap:8px;position:fixed;top:50%;transform:translateY(-50%);width:clamp(170px, calc((100vw - 800px) / 2), 320px);z-index:5;background:rgba(4,20,60,.72);border:1.5px solid rgba(255,209,102,.45);border-radius:16px;padding:14px 14px 16px;box-shadow:0 18px 44px rgba(0,0,0,.45);max-height:92dvh}
+    .side-scores.side-left{left:14px}
+    .side-scores.side-right{right:14px}
+    .side-scores h3{font-size:15px;letter-spacing:.14em;color:#ffd166;text-align:center;margin-bottom:10px;font-weight:900}
+    .side-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;min-height:0}
+    .side-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(159,208,255,.35);border-radius:10px;padding:8px 10px;font-weight:800;font-size:15px}
+    .side-row.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
+    .side-row.leader{border-color:#ffd166}
+    .side-rank{width:26px;height:26px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:13px;font-weight:900}
+    .side-row.active .side-rank{background:rgba(0,0,0,.18)}
+    .side-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+    .side-score{font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums}
+    .side-row.active .side-score{color:#5a3b00}
+  }
   .babak-pills{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;width:min(88vmin,100%)}
   .bpill{min-height:7vmin;padding:1.4vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:2.5vmin;font-weight:900}
   .bpill.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
@@ -487,6 +508,11 @@
           <label class="fm-finalist-label">Finalis 1 <select id="fmFinalist1" class="fm-select" aria-label="Finalis 1"></select></label>
           <label class="fm-finalist-label">Finalis 2 <select id="fmFinalist2" class="fm-select" aria-label="Finalis 2"></select></label>
         </div>
+        <div id="b2Setup" hidden>
+          <p class="fm-setup-note">Babak 2: setiap grup mendapat <b>1 soal</b>. Tekan <b>ACAK</b> untuk membagikan nomor soal, lalu permainan dimulai dari Grup 1 sesuai nomornya, bergiliran sampai Grup 10.</p>
+          <div id="b2AssignList" class="b2-assign-grid"></div>
+          <div class="a-actions"><button type="button" class="big-btn" id="b2AcakBtn">🎲 ACAK NOMOR SOAL</button></div>
+        </div>
         <div id="multiTeamList" class="multi-team-grid"></div>
         <div class="a-actions"><button type="button" class="big-btn" id="multiStartBtn">MULAI PERMAINAN</button></div>
       </div>
@@ -553,6 +579,9 @@
     </div>
   </div>
 </div>
+
+<aside class="side-scores side-left" aria-label="Skor grup 1 sampai 5"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresLeft"></div></aside>
+<aside class="side-scores side-right" aria-label="Skor grup 6 sampai 10"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresRight"></div></aside>
 
 <script src="supabase-config.js"></script>
 <script>
@@ -637,7 +666,7 @@ function loadTeamsLocal() {
   return defaultTeams();
 }
 let teams = loadTeamsLocal();
-function saveTeamsLocal() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify({ teams: teams })); } catch (e) { /* abaikan */ } }
+function saveTeamsLocal() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify({ teams: teams })); } catch (e) { /* abaikan */ } renderSideScores(); }
 function teamsScoresMap() { const m = {}; teams.forEach((t) => { m[t.id] = t.score || 0; }); return m; }
 
 function shuffle(arr) {
@@ -831,6 +860,7 @@ function soundFanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "trian
 let round = null; // {qIndex, answers:[{text,points,found,hints}], strikes, roundScore, over}
 let busy = false;
 let fm = null; // Babak 5 Fast Money state (null bila bukan Fast Money)
+let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
 let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
 
 function currentQuestion() { return (poolByBabak[progress.babak] || [])[progress.order[progress.idx]]; }
@@ -874,6 +904,22 @@ function renderPlayerBar() {
     return `<span class="pchip${active ? " active" : ""}">${esc(t.name)}: ${t.score || 0}</span>`;
   }).join("");
 }
+function renderSideScores() {
+  const left = $("sideScoresLeft"), right = $("sideScoresRight");
+  if (!left || !right) return;
+  const ranked = teams.map((t, i) => ({ t: t, i: i })).sort((a, b) => (b.t.score || 0) - (a.t.score || 0));
+  const rankOf = {};
+  ranked.forEach((r, k) => { rankOf[r.i] = k + 1; });
+  const activeTeam = round ? round.activeTeam : null;
+  const row = (t, i) => {
+    const cls = ["side-row"];
+    if (i === activeTeam) cls.push("active");
+    if (rankOf[i] === 1) cls.push("leader");
+    return `<div class="${cls.join(" ")}"><span class="side-rank">${rankOf[i]}</span><span class="side-name">${esc(t.name)}</span><span class="side-score">${t.score || 0}</span></div>`;
+  };
+  left.innerHTML = teams.slice(0, 5).map((t, i) => row(t, i)).join("");
+  right.innerHTML = teams.slice(5).map((t, k) => row(t, k + 5)).join("");
+}
 function renderTop() {
   if (fm) {
     $("strikesRow").hidden = true;
@@ -882,11 +928,14 @@ function renderTop() {
     $("scorePill").textContent = turn && teams[turn.team] ? teams[turn.team].score : 0;
     $("playerBar").hidden = true;
     $("hintBtn").disabled = true;
+    renderSideScores();
     return;
   }
   $("strikesRow").hidden = gameMode === "teams" && selectedBabak === 1;
   if (gameMode === "teams" && match) {
-    $("levelPill").textContent = "Babak " + selectedBabak + " · Soal " + (match.pos + 1) + "/" + match.queue.length;
+    $("levelPill").textContent = (selectedBabak === 2 && teams[match.pos])
+      ? "Babak 2 · " + teams[match.pos].name + " · Soal " + (match.queue[match.pos] + 1)
+      : "Babak " + selectedBabak + " · Soal " + (match.pos + 1) + "/" + match.queue.length;
     const at = round && round.activeTeam !== null && round.activeTeam !== undefined ? round.activeTeam : 0;
     $("scorePill").textContent = selectedBabak === 1 && round
       ? round.answers.reduce((s, a) => s + a.points, 0)
@@ -904,6 +953,7 @@ function renderTop() {
   const hasHidden = !!round && round.answers.some((a) => !a.found);
   $("hintBtn").disabled = !hasHidden || (round && round.over) ||
     (gameMode === "teams" && selectedBabak === 3 && !!round && round.activeTeam === null);
+  renderSideScores();
 }
 function flashWarn(msg) {
   const w = $("warnMsg");
@@ -929,6 +979,24 @@ function renderBuzzer() {
     $("answerInput").focus();
   }));
 }
+function shuffleB2Assignment() {
+  const n = Math.max(1, poolOf(2).length);
+  const perm = shuffle(Array.from({ length: n }, (_, i) => i));
+  b2Assignment = teams.map((_, ti) => perm[ti % n]);
+}
+function ensureB2Assignment() {
+  const n = poolOf(2).length;
+  if (!n) return;
+  if (!Array.isArray(b2Assignment) || b2Assignment.length !== teams.length || b2Assignment.some((v) => !(v >= 0 && v < n))) shuffleB2Assignment();
+}
+function renderB2Assignment() {
+  ensureB2Assignment();
+  const wrap = $("b2AssignList");
+  if (!wrap) return;
+  wrap.innerHTML = teams.map((t, i) => `<div class="b2-assign-item"><span>${esc(t.name)}</span><b>Soal ${b2Assignment[i] + 1}</b></div>`).join("");
+}
+$("b2AcakBtn").addEventListener("click", () => { shuffleB2Assignment(); renderB2Assignment(); soundCorrect(); });
+
 function renderBabak2Inputs() {
   const wrap = $("babak2Inputs");
   wrap.innerHTML = teams.map((t, i) => `
@@ -937,9 +1005,9 @@ function renderBabak2Inputs() {
 function renderBabakControls() {
   const isTeams = gameMode === "teams";
   const b = selectedBabak;
-  $("babak2Box").hidden = !(isTeams && b === 2);
+  $("babak2Box").hidden = true; // Babak 2 kini bergiliran per grup memakai satu kotak isian
   $("buzzerBox").hidden = !(isTeams && b === 3);
-  $("answerForm").hidden = isTeams && (b === 1 || b === 2);
+  $("answerForm").hidden = isTeams && b === 1;
   document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2 || b === 5);
   $("babak1Box").hidden = !(isTeams && b === 1);
   $("fmBox").hidden = !(isTeams && b === 5 && fm);
@@ -948,7 +1016,6 @@ function renderBabakControls() {
     $("b1ActionRow").classList.remove("has-wrong");
     $("showAnswersBtn").textContent = "TAMPILKAN JAWABAN";
   }
-  if (isTeams && b === 2) renderBabak2Inputs();
   if (isTeams && b === 3) {
     $("answerInput").disabled = true;
     renderBuzzer();
@@ -1005,6 +1072,16 @@ function startBabakMatch(b) {
   renderBabakPills();
   if (b !== 5 && fm) { clearFmTimer(); fm = null; document.body.classList.remove("fm-on"); }
   if (b === 5) { startFastMoney(); return; }
+  if (b === 2) {
+    ensureB2Assignment();
+    match = { babak: 2, queue: b2Assignment.slice(), pos: 0 };
+    gameMode = "teams";
+    $("multiScreen").hidden = true;
+    $("startScreen").hidden = true;
+    $("endScreen").hidden = true;
+    startRound();
+    return;
+  }
   const arr = poolOf(b);
   const take = b === 2 ? 6 : b === 3 ? 5 : arr.length;
   match = { babak: b, queue: shuffle(arr.map((_, i) => i)).slice(0, Math.min(take, arr.length)), pos: 0 };
@@ -1019,7 +1096,7 @@ function startRound() {
   const isTeams = gameMode === "teams" && match;
   const q = isTeams ? poolOf(selectedBabak)[match.queue[match.pos]] : currentQuestion();
   const activeTeam = isTeams
-    ? ((selectedBabak === 2 || selectedBabak === 3) ? null : match.pos % teams.length)
+    ? (selectedBabak === 3 ? null : match.pos % teams.length)
     : null;
   round = {
     qIndex: isTeams ? match.queue[match.pos] : progress.order[progress.idx],
@@ -1213,7 +1290,8 @@ $("restartBtn").addEventListener("click", () => {
   startRound();
 });
 
-/* Babak 2 — Adu Survei: semua tim menulis, lalu dinilai serentak */
+/* Babak 2 lama (serentak) — kotak isian per tim kini tidak dipakai;
+   Babak 2 berjalan bergiliran per grup lewat answerForm utama. */
 $("babak2Submit").addEventListener("click", () => {
   if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 2) return;
   const gains = new Array(teams.length).fill(0);
@@ -1631,7 +1709,7 @@ $("answerForm").addEventListener("submit", (e) => {
     flashWarn("Pilih tim yang menekan buzzer dulu!");
     return;
   }
-  if (isTeams && selectedBabak === 4) {
+  if (isTeams && (selectedBabak === 4 || selectedBabak === 2)) {
     const dup = round.answers.some((a) => a.found && normalize(a.text) === guess) || round.wrongGuesses.has(guess);
     if (dup) {
       flashWarn("Jawaban itu sudah disebutkan tim ini!");
@@ -1673,7 +1751,7 @@ $("answerForm").addEventListener("submit", (e) => {
     }
   } else {
     round.strikes += 1;
-    if (isTeams && selectedBabak === 4) round.wrongGuesses.add(guess);
+    if (isTeams && (selectedBabak === 4 || selectedBabak === 2)) round.wrongGuesses.add(guess);
     soundWrong();
     showBigX();
     const form = $("answerForm");
@@ -1750,6 +1828,9 @@ function renderTeamListPanel() {
   $("fmSetup").hidden = !isFm;
   $("multiTeamList").style.display = isFm ? "none" : "";
   if (isFm) populateFmSetup();
+  const isB2 = selectedBabak === 2;
+  $("b2Setup").hidden = !isB2;
+  if (isB2) renderB2Assignment();
   $("multiTeamList").innerHTML = teams.map((t, i) => `
     <div class="multi-team-cell">
       <input class="a-field" data-multiteam="${i}" type="text" maxlength="30" value="${esc(t.name)}" aria-label="Nama tim ${i + 1}" />

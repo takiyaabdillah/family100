@@ -79,10 +79,15 @@ proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
   pindah ke Babak 2) dan tetap bisa diganti manual lewat pill.
   Tiap babak selesai dicatat ke `game_history`
   (riwayat database, bisa dihapus dari Panel Pengaturan).
-- **Babak 2 — Adu Survei**: bentuk serentak. Satu pertanyaan tampil (juga di
-  proyektor, papan masih tertutup), tiap tim mengetik satu jawaban pada
-  kolomnya, lalu *Nilai Semua Jawaban*: cocok dengan daftar survei =
-  poin jawaban itu (boleh sama antar-tim). 6 pertanyaan.
+- **Babak 2 — Adu Survei**: bergiliran, **1 grup mendapat 1 soal**.
+  Di panel mulai operator menekan **ACAK** untuk membagikan nomor soal
+  1–10 secara unik ke Grup 1–10 (hasil undian ditampilkan), lalu
+  permainan dimulai dari Grup 1 sesuai nomornya, dst. Operator
+  mengetik tebakan grup yang giliran: jawaban cocok dengan daftar
+  survei terbuka dan menambah poin jawaban itu ke grup tersebut;
+  jawaban sudah ditemukan/sama tidak kena strike; 3 tebakan salah
+  mengakhiri giliran grup itu. Soal tampil di proyektor dengan papan
+  tertutup sampai ada jawaban benar.
 - **Babak 3 — Rebutan Poin**: tombol buzzer 10 tim. Tim tercepat (diketuk
   operator/MC) menjawab lewat kotak isian: benar = poin dan soal selesai;
   salah = strike tim itu dan tim lain boleh merebut (tim salah terkunci

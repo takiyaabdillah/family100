@@ -18,6 +18,11 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   soal, grup salah menerima poin soal **dikurangi** angka isian
   (cth. soal 100 poin, isi 24 → grup itu +76). Tanpa kotak isian
   jawaban, tanpa Hint.
+- **Babak 2 Adu Survei (bergiliran)**: di panel mulai tombol
+  **ACAK** membagikan nomor soal 1–10 ke tiap grup; permainan jalan
+  dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
+  giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
+  giliran selesai.
 - **Babak 5 Grand Final — Fast Money**: 2 grup skor tertinggi
   (bisa diganti di panel mulai), masing-masing 2 perwakilan × 5 soal
   yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
