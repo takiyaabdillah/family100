@@ -255,9 +255,15 @@
   .multi-team-cell .a-field{margin-bottom:0}
   .multi-team-cell .tscore{font-size:11px;font-weight:900;color:#ffd166;text-align:right}
   .b1-action-row{display:flex;gap:10px;align-items:stretch}
-  .b1-action-row #babak1WrongInput{flex:1;margin-bottom:0;min-height:9vmin;resize:none}
   .b1-action-row #showAnswersBtn{flex:1}
-  .b1-action-row.has-wrong #showAnswersBtn{flex:0 0 118px;font-size:13px;line-height:1.3}
+  .b1-wrong-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .b1-wrong-label{flex:0 0 auto;font-size:15px;font-weight:900;color:#bfe0ff;letter-spacing:.04em}
+  .b1-num{width:68px;flex:0 0 auto;text-align:center;font-size:19px;font-weight:900;padding:9px 6px;border-radius:10px;border:1.5px solid rgba(159,208,255,.65);background:rgba(4,20,60,.88);color:#fff;font-variant-numeric:tabular-nums}
+  .b1-num::placeholder{color:rgba(255,255,255,.35)}
+  .b1-wrong-minus{flex:0 0 auto;font-size:24px;font-weight:900;color:#ffd166;line-height:1}
+  .b1-del{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:rgba(213,45,32,.85);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:20px;font-weight:900;line-height:1}
+  .b1-add-btn{width:100%;min-height:44px;margin-bottom:10px;border-radius:12px;background:rgba(43,111,224,.35);border:1.5px dashed rgba(159,208,255,.7);color:#bfe0ff;font-size:14px;font-weight:900;letter-spacing:.06em}
+  .b1-add-btn:active{transform:scale(.98)}
   .babak-pills{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;width:min(88vmin,100%)}
   .bpill{min-height:7vmin;padding:1.4vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:2.5vmin;font-weight:900}
   .bpill.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
@@ -336,8 +342,11 @@
       <button type="button" class="submit-btn" id="babak2Submit" style="width:100%">NILAI SEMUA JAWABAN</button>
     </div>
     <div id="babak1Box" hidden>
+      <div id="babak1WrongWrap" hidden>
+        <div id="babak1WrongRows"></div>
+        <button type="button" class="b1-add-btn" id="b1AddRowBtn">+ TAMBAH GRUP SALAH</button>
+      </div>
       <div class="b1-action-row" id="b1ActionRow">
-        <textarea class="a-field" id="babak1WrongInput" rows="2" placeholder="Grup yang salah, contoh: Grup 4 -20" hidden></textarea>
         <button type="button" class="submit-btn" id="showAnswersBtn">TAMPILKAN JAWABAN</button>
       </div>
     </div>
@@ -839,8 +848,7 @@ function renderBabakControls() {
   document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2);
   $("babak1Box").hidden = !(isTeams && b === 1);
   if (isTeams && b === 1) {
-    $("babak1WrongInput").hidden = true;
-    $("babak1WrongInput").value = "";
+    b1ResetWrongRows();
     $("b1ActionRow").classList.remove("has-wrong");
     $("showAnswersBtn").textContent = "TAMPILKAN JAWABAN";
   }
@@ -912,6 +920,7 @@ function startRound() {
     qtxt: q.q,
     activeTeam: activeTeam,
     b1Revealed: false,
+    b1Scored: false,
     wrongTeams: new Set(),
     lockedTeams: new Set(),
     wrongGuesses: new Set(),
@@ -1114,39 +1123,72 @@ $("babak2Submit").addEventListener("click", () => {
 });
 
 /* Babak 1 — serentak di papan fisik: tampilkan soal, semua grup menulis,
-   klik TAMPILKAN JAWABAN, tandai grup yang salah di satu kotak, simpan:
-   grup benar +poin penuh soal, grup salah −50. Tanpa isian & tanpa hint. */
-/* Kotak salah Babak 1: satu baris per grup, format "Grup 4 -20".
-   Angka sesudah "-" adalah pengurangan poin grup itu pada soal ini. */
-function parseBabak1Wrong(text) {
-  const deductions = new Map();
-  const unmatched = [];
-  String(text || "").split(/[\n,]+/).forEach((raw) => {
-    const line = raw.replace(/[−–—]/g, "-").trim();
-    if (!line) return;
-    const m = line.match(/^(.*?)\s*-\s*(\d+(?:\.\d+)?)\s*$/);
-    if (!m) { unmatched.push(raw.trim()); return; }
-    const namePart = m[1].trim();
-    const amount = parseFloat(m[2]);
-    let idx = teams.findIndex((t) => normalize(t.name) === normalize(namePart));
-    if (idx < 0) {
-      const num = (namePart.match(/(\d+)\s*$/) || [])[1];
-      if (num) idx = teams.findIndex((t) => (String(t.name).match(/(\d+)\s*$/) || [])[1] === num);
-    }
-    if (idx < 0) { unmatched.push(raw.trim()); return; }
-    deductions.set(idx, (deductions.get(idx) || 0) + amount);
+   buka jawaban (tombol mata per jawaban, atau TAMPILKAN JAWABAN untuk semua),
+   lalu isi grup yang salah. Tanpa isian jawaban & tanpa hint. */
+/* Isian salah Babak 1 terstruktur: satu baris per grup, format
+   "Grup [no] − [pengurangan]" — operator tinggal mengetik angka di dalam [ ].
+   Baris dibuat ulang dari nol di setiap soal (b1ResetWrongRows), jadi nilai
+   soal sebelumnya tidak pernah terbawa ke soal berikutnya. */
+function b1AddWrongRow(focusIt) {
+  const wrap = $("babak1WrongRows");
+  if (!wrap) return null;
+  const row = document.createElement("div");
+  row.className = "b1-wrong-row";
+  row.innerHTML =
+    '<span class="b1-wrong-label">Grup</span>' +
+    '<input class="b1-num" data-b1-group type="number" inputmode="numeric" min="1" placeholder="1" aria-label="Nomor grup" />' +
+    '<span class="b1-wrong-minus">−</span>' +
+    '<input class="b1-num" data-b1-amount type="number" inputmode="numeric" min="0" placeholder="25" aria-label="Pengurangan poin" />' +
+    '<button type="button" class="b1-del" data-b1-del aria-label="Hapus baris">×</button>';
+  row.querySelector("[data-b1-del]").addEventListener("click", () => {
+    row.remove();
+    if (!$("babak1WrongRows").children.length) b1AddWrongRow(false);
   });
-  return { deductions: deductions, unmatched: unmatched };
+  wrap.appendChild(row);
+  const g = row.querySelector("[data-b1-group]");
+  if (focusIt && g) g.focus();
+  return row;
+}
+function b1ResetWrongRows() {
+  const wrap = $("babak1WrongRows");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  b1AddWrongRow(false);
+  const w = $("babak1WrongWrap");
+  if (w) w.hidden = true;
+}
+function b1CollectWrong() {
+  const deductions = new Map();
+  const errors = [];
+  document.querySelectorAll("#babak1WrongRows .b1-wrong-row").forEach((row) => {
+    const gRaw = row.querySelector("[data-b1-group]").value.trim();
+    const aRaw = row.querySelector("[data-b1-amount]").value.trim();
+    if (!gRaw && !aRaw) return; // baris kosong = tidak ada pengurangan
+    const g = parseInt(gRaw, 10);
+    const amt = parseFloat(aRaw);
+    if (!gRaw || !aRaw || isNaN(g) || isNaN(amt) || amt < 0) {
+      errors.push("Lengkapi nomor grup & pengurangannya");
+      return;
+    }
+    const idx = g - 1; // nomor grup urut 1..jumlah tim, sesuai urutan di panel
+    if (idx < 0 || idx >= teams.length) {
+      errors.push("Grup " + g + " tidak ada");
+      return;
+    }
+    deductions.set(idx, (deductions.get(idx) || 0) + amt);
+  });
+  return { deductions: deductions, errors: errors };
 }
 function b1RevealAllToWrongInput() {
   round.b1Revealed = true;
   round.answers.forEach((a) => { a.found = true; });
   renderBoard();
   renderTop();
-  $("babak1WrongInput").hidden = false;
+  $("babak1WrongWrap").hidden = false;
   $("b1ActionRow").classList.add("has-wrong");
   $("showAnswersBtn").textContent = "BERIKUTNYA";
-  $("babak1WrongInput").focus();
+  const firstGroup = document.querySelector("#babak1WrongRows [data-b1-group]");
+  if (firstGroup) firstGroup.focus();
   writeGameState("playing");
   soundFanfare();
 }
@@ -1169,17 +1211,23 @@ $("board").addEventListener("click", (e) => {
   if (!btn) return;
   revealBabak1Eye(Number(btn.dataset.eye));
 });
+$("b1AddRowBtn").addEventListener("click", () => { b1AddWrongRow(true); });
+$("babak1WrongRows").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("showAnswersBtn").click(); }
+});
 $("showAnswersBtn").addEventListener("click", () => {
   if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 1) return;
   if (!round.b1Revealed) {
     b1RevealAllToWrongInput();
     return;
   }
-  const parsed = parseBabak1Wrong($("babak1WrongInput").value);
-  if (parsed.unmatched.length) {
-    flashWarn("Tidak dikenal: " + parsed.unmatched.join(", ") + " — format: Grup 4 -20");
+  if (round.b1Scored) return; // sudah dinilai: jangan terapkan dua kali
+  const parsed = b1CollectWrong();
+  if (parsed.errors.length) {
+    flashWarn(parsed.errors[0] + " — isi: Grup [nomor] − [pengurangan]");
     return;
   }
+  round.b1Scored = true;
   const total = round.answers.reduce((s, a) => s + a.points, 0);
   round.wrongTeams = new Set(parsed.deductions.keys());
   round.b1Deductions = parsed.deductions;
