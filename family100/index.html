@@ -124,7 +124,11 @@
   .question-banner p{font-size:4.2vmin;font-weight:900;line-height:1.35;color:#451a03;text-shadow:none}
 
   /* ===== Kontrol bawah: kotak isian (pengganti huruf acak) ===== */
-  .controls{position:relative;z-index:3;margin-top:auto;padding:1.8vmin 4vmin calc(10px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+  .controls{position:relative;z-index:3;margin-top:auto;padding:1.8vmin 4vmin calc(10px + env(safe-area-inset-bottom,0px));flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  /* Saat isian grup salah Babak 1 tampil, banner soal mengecil supaya
+     ruangnya bisa dipakai daftar isian — daftarnya sendiri yang di-scroll. */
+  body.b1-revealed .question-banner{min-height:11vmin;padding:1.6vmin 3vmin}
+  body.b1-revealed .question-banner p{font-size:3.6vmin}
   .hint-row{display:flex;justify-content:center;margin-bottom:1.6vmin}
   .hint-btn{
     display:inline-flex;align-items:center;gap:8px;min-height:7vmin;padding:1.4vmin 3vmin;border-radius:12px;
@@ -254,15 +258,29 @@
   .multi-team-cell{display:flex;flex-direction:column;gap:4px}
   .multi-team-cell .a-field{margin-bottom:0}
   .multi-team-cell .tscore{font-size:11px;font-weight:900;color:#ffd166;text-align:right}
-  .b1-action-row{display:flex;gap:10px;align-items:stretch}
+  .b1-action-row{display:flex;gap:10px;align-items:stretch;flex-shrink:0}
   .b1-action-row #showAnswersBtn{flex:1}
-  .b1-wrong-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .b1-wrong-label{flex:0 0 auto;font-size:15px;font-weight:900;color:#bfe0ff;letter-spacing:.04em}
-  .b1-num{width:68px;flex:0 0 auto;text-align:center;font-size:19px;font-weight:900;padding:9px 6px;border-radius:10px;border:1.5px solid rgba(159,208,255,.65);background:rgba(4,20,60,.88);color:#fff;font-variant-numeric:tabular-nums}
+  #babak1Box{display:flex;flex-direction:column;min-height:0}
+  #babak1Box[hidden],#babak1WrongWrap[hidden]{display:none}
+  #babak1WrongWrap{display:flex;flex-direction:column;min-height:0}
+  /* Daftar grup salah: panel tersendiri yang di-scroll di dalamnya,
+     jadi berapapun barisnya tombol TAMBAH & BERIKUTNYA tetap terlihat. */
+  #babak1WrongRows{
+    flex:0 1 auto;min-height:0;max-height:30vmin;overflow-y:auto;overscroll-behavior:contain;
+    background:rgba(4,20,60,.55);border:1.5px solid rgba(159,208,255,.45);border-radius:14px;
+    padding:1.6vmin 1.2vmin .4vmin;margin-bottom:1.2vmin;
+    scrollbar-width:thin;scrollbar-color:rgba(255,209,102,.75) rgba(255,255,255,.08);
+  }
+  #babak1WrongRows::-webkit-scrollbar{display:block;width:6px}
+  #babak1WrongRows::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px}
+  #babak1WrongRows::-webkit-scrollbar-thumb{background:rgba(255,209,102,.75);border-radius:99px}
+  .b1-wrong-row{display:flex;align-items:center;justify-content:center;gap:1.4vmin;margin-bottom:1.2vmin}
+  .b1-wrong-label{flex:0 0 auto;font-size:2.7vmin;font-weight:900;color:#bfe0ff;letter-spacing:.04em}
+  .b1-num{width:13vmin;flex:0 0 auto;text-align:center;font-size:3.2vmin;font-weight:900;padding:1.1vmin .8vmin;border-radius:1.6vmin;border:1.5px solid rgba(159,208,255,.65);background:rgba(4,20,60,.88);color:#fff;font-variant-numeric:tabular-nums}
   .b1-num::placeholder{color:rgba(255,255,255,.35)}
-  .b1-wrong-minus{flex:0 0 auto;font-size:24px;font-weight:900;color:#ffd166;line-height:1}
-  .b1-del{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:rgba(213,45,32,.85);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:20px;font-weight:900;line-height:1}
-  .b1-add-btn{width:100%;min-height:44px;margin-bottom:10px;border-radius:12px;background:rgba(43,111,224,.35);border:1.5px dashed rgba(159,208,255,.7);color:#bfe0ff;font-size:14px;font-weight:900;letter-spacing:.06em}
+  .b1-wrong-minus{flex:0 0 auto;font-size:4vmin;font-weight:900;color:#ffd166;line-height:1}
+  .b1-del{flex:0 0 auto;width:6.4vmin;height:6.4vmin;border-radius:50%;background:rgba(213,45,32,.85);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:3.6vmin;font-weight:900;line-height:1}
+  .b1-add-btn{flex-shrink:0;width:100%;min-height:7.4vmin;margin-bottom:1.4vmin;padding:1vmin;border-radius:1.8vmin;background:rgba(43,111,224,.35);border:1.5px dashed rgba(159,208,255,.7);color:#bfe0ff;font-size:2.4vmin;font-weight:900;letter-spacing:.06em}
   .b1-add-btn:active{transform:scale(.98)}
   .babak-pills{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;width:min(88vmin,100%)}
   .bpill{min-height:7vmin;padding:1.4vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);color:#fff;font-size:2.5vmin;font-weight:900}
@@ -961,6 +979,7 @@ function showStandingsPage() {
 function finishBabakToMenu() {
   clearTimeout(endAutoTimer);
   document.body.classList.remove("in-game");
+  document.body.classList.remove("b1-revealed");
   const cycleDone = completeBabak(selectedBabak);
   saveHistory(selectedBabak);
   $("standingsScreen").hidden = true;
@@ -1146,10 +1165,14 @@ function b1AddWrongRow(focusIt) {
   });
   wrap.appendChild(row);
   const g = row.querySelector("[data-b1-group]");
-  if (focusIt && g) g.focus();
+  if (focusIt) {
+    wrap.scrollTop = wrap.scrollHeight; // baris baru terlihat di dalam panel scroll
+    if (g) g.focus({ preventScroll: true });
+  }
   return row;
 }
 function b1ResetWrongRows() {
+  document.body.classList.remove("b1-revealed");
   const wrap = $("babak1WrongRows");
   if (!wrap) return;
   wrap.innerHTML = "";
@@ -1180,6 +1203,7 @@ function b1CollectWrong() {
   return { deductions: deductions, errors: errors };
 }
 function b1RevealAllToWrongInput() {
+  document.body.classList.add("b1-revealed");
   round.b1Revealed = true;
   round.answers.forEach((a) => { a.found = true; });
   renderBoard();
@@ -1211,7 +1235,14 @@ $("board").addEventListener("click", (e) => {
   if (!btn) return;
   revealBabak1Eye(Number(btn.dataset.eye));
 });
-$("b1AddRowBtn").addEventListener("click", () => { b1AddWrongRow(true); });
+$("b1AddRowBtn").addEventListener("click", () => {
+  const n = document.querySelectorAll("#babak1WrongRows .b1-wrong-row").length;
+  if (n >= teams.length) {
+    flashWarn("Maksimal satu baris per grup (" + teams.length + " grup)");
+    return;
+  }
+  b1AddWrongRow(true);
+});
 $("babak1WrongRows").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("showAnswersBtn").click(); }
 });

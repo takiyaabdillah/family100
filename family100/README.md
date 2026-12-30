@@ -12,8 +12,10 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   jawaban itu saja, atau tombol *Tampilkan Jawaban* membuka semua —
   setelah semua terbuka, muncul isian terstruktur
   `Grup [nomor] − [pengurangan]` (operator tinggal mengetik angka di
-  dalam [ ]; bisa ditambah barisnya) + tombol *Berikutnya*; grup
-  benar +poin penuh soal. Tanpa kotak isian jawaban, tanpa Hint.
+  dalam [ ]; bisa ditambah barisnya — daftar barisnya berada di panel
+  tersendiri yang bisa di-scroll, tombol *Tambah* & *Berikutnya*
+  selalu terlihat) + tombol *Berikutnya*; grup benar +poin penuh
+  soal. Tanpa kotak isian jawaban, tanpa Hint.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
   kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak
   melebar jauh. Semua ukuran di dalamnya diskalakan per `vmin`
