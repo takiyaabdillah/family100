@@ -3,6 +3,8 @@ family100-apk/
 family100-analysis/
 
 .vercel/
+.wrangler/
+family100-deploy.zip
 node_modules/
 .DS_Store
 Thumbs.db
