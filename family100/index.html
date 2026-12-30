@@ -82,7 +82,10 @@
   .strike-box.hit{background:#d92d20;border-color:#ffb3ab;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 
   /* ===== Papan jawaban ===== */
-  .board{position:relative;z-index:2;display:flex;flex-direction:column;gap:1vmin;padding:2.2vmin 4vmin .5vmin;flex:0 0 auto}
+  .board{position:relative;z-index:2;display:flex;flex-direction:column;gap:1vmin;padding:2.2vmin 4vmin .5vmin;flex:0 1 auto;min-height:0;max-height:56vmin;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,209,102,.75) rgba(255,255,255,.08)}
+  .board::-webkit-scrollbar,.b2-assign-grid::-webkit-scrollbar{display:block;width:6px}
+  .board::-webkit-scrollbar-track,.b2-assign-grid::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px}
+  .board::-webkit-scrollbar-thumb,.b2-assign-grid::-webkit-scrollbar-thumb{background:rgba(255,209,102,.75);border-radius:99px}
   .ans-row{
     flex:none;height:7vmin;border-radius:10px;display:flex;align-items:center;gap:.8vmin;padding:1vmin 2.5vmin;
     background:linear-gradient(180deg,rgba(23,107,220,.92),rgba(10,64,170,.92));
@@ -329,7 +332,7 @@
   .fm-chip.dup{background:#334155;color:#e2e8f0}
   .fm-chip.bad{background:#b91c1c;color:#fff;border-color:#fecaca}
   /* Babak 2 — undian nomor soal per grup */
-  .b2-assign-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .b2-assign-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;max-height:54vmin;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,209,102,.75) rgba(255,255,255,.08)}
   .b2-assign-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(159,208,255,.35);border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px}
   .b2-assign-item b{color:#ffd166;font-variant-numeric:tabular-nums}
   /* Papan skor samping untuk tepian kiri-kanan panggung di layar lebar */
@@ -380,6 +383,7 @@
   .profile-chip .pav{font-size:17px;flex-shrink:0}
   .profile-chip .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .player-bar{position:relative;z-index:3;display:flex;gap:2vmin;justify-content:center;padding:1.2vmin 4vmin 0;flex-shrink:0}
+  #playerBar{display:none !important}
   .pchip{padding:1.2vmin 3vmin;border-radius:999px;background:rgba(4,20,60,.65);border:1.5px solid rgba(255,255,255,.3);font-size:2.6vmin;font-weight:900;color:rgba(255,255,255,.75)}
   .pchip.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .avatar-choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -680,6 +684,36 @@ function shuffle(arr) {
 function normalize(s) {
   return String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 }
+/* Toleransi typo untuk jawaban ketikan: jarak edit Damerau-Levenshtein
+   (tukar huruf bersebelahan dihitung 1) dibandingkan dengan batas
+   ~1 edit per 6 huruf, minimum 1 untuk kata sedang. Kata sangat pendek
+   (≤3 huruf) harus persis agar tidak terlalu longgar. */
+function editDistance(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const d = [];
+  for (let i = 0; i <= m; i++) { d.push([i]); for (let j = 1; j <= n; j++) d[i].push(0); }
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[m][n];
+}
+function fuzzyTextMatch(guessNorm, answerNorm) {
+  if (!guessNorm || !answerNorm) return false;
+  if (guessNorm === answerNorm) return true;
+  const maxLen = Math.max(guessNorm.length, answerNorm.length);
+  if (maxLen <= 3) return false;
+  const allowed = Math.max(1, Math.floor(maxLen / 6));
+  return editDistance(guessNorm, answerNorm) <= allowed;
+}
 function loadProgress() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { /* abaikan */ }
@@ -888,6 +922,11 @@ function renderBoard() {
       : "";
     return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}${eye}</div>`;
   }).join("");
+  if (board.scrollHeight > board.clientHeight) {
+    const revealed = board.querySelectorAll(".ans-row.revealed");
+    const target = revealed.length ? revealed[revealed.length - 1] : board.querySelector(".ans-row.current");
+    if (target) board.scrollTop = Math.max(0, target.offsetTop - (board.clientHeight - target.offsetHeight) / 2 - 8);
+  }
 }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
@@ -1469,6 +1508,7 @@ function fmIsCorrect(guessNorm, accepts) {
     if (guessNorm === acc) return true;
     if (acc.length >= 6 && guessNorm.includes(acc)) return true;
     if (guessNorm.length >= 4 && acc.includes(guessNorm)) return true;
+    if (fuzzyTextMatch(guessNorm, acc)) return true;
     return false;
   });
 }
@@ -1711,14 +1751,14 @@ $("answerForm").addEventListener("submit", (e) => {
     return;
   }
   if (isTeams && (selectedBabak === 4 || selectedBabak === 2)) {
-    const dup = round.answers.some((a) => a.found && normalize(a.text) === guess) || round.wrongGuesses.has(guess);
+    const dup = round.answers.some((a) => a.found && fuzzyTextMatch(guess, normalize(a.text))) || [...round.wrongGuesses].some((w) => fuzzyTextMatch(guess, w));
     if (dup) {
       flashWarn("Jawaban itu sudah disebutkan tim ini!");
       $("answerInput").value = "";
       return;
     }
   }
-  const hit = round.answers.find((a) => !a.found && normalize(a.text) === guess);
+  const hit = round.answers.find((a) => !a.found && fuzzyTextMatch(guess, normalize(a.text)));
   if (hit) {
     hit.found = true;
     hit.hints = 0;

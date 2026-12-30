@@ -23,6 +23,16 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
   giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
   giliran selesai.
+- **Jawaban ketikan toleran typo**: tukar huruf bersebelahan, huruf
+  kurang/lebih, atau salah ketik kecil pada jawaban tetap diterima
+  (jarak edit terbatas per panjang kata); kata yang memang berbeda
+  tetap ditolak. Berlaku untuk semua babak dengan ketikan.
+- **Papan jawaban bisa di-scroll** bila jawaban suatu soal banyak
+  (mis. 10 jawaban Babak 2), dan daftar undian Babak 2 di panel mulai
+  juga dalam panel scroll tersendiri.
+- **Papan skor samping landscape**: di layar lebar tepian kiri-kanan
+  panggung menampilkan skor semua grup urut tertinggi→terendah,
+  diperbarui real-time. Baris chip skor di dalam panggung dihapus.
 - **Babak 5 Grand Final — Fast Money**: 2 grup skor tertinggi
   (bisa diganti di panel mulai), masing-masing 2 perwakilan × 5 soal
   yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
