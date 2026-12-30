@@ -127,8 +127,18 @@
   .controls{position:relative;z-index:3;margin-top:auto;padding:1.8vmin 4vmin calc(10px + env(safe-area-inset-bottom,0px));flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   /* Saat isian grup salah Babak 1 tampil, banner soal mengecil supaya
      ruangnya bisa dipakai daftar isian — daftarnya sendiri yang di-scroll. */
-  body.b1-revealed .question-banner{min-height:11vmin;padding:1.6vmin 3vmin}
-  body.b1-revealed .question-banner p{font-size:3.6vmin}
+  body.b1-revealed .question-banner{min-height:8vmin;padding:1.1vmin 2.5vmin;margin-top:1.2vmin}
+  body.b1-revealed .question-banner p{font-size:3.2vmin}
+  body.b1-revealed .topbar{gap:.7vmin;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  body.b1-revealed .level-pill{font-size:2.3vmin;padding:.7vmin 3vmin}
+  body.b1-revealed .score-pill{font-size:3.8vmin;padding:.5vmin 3vmin}
+  body.b1-revealed .board{gap:.6vmin;padding-top:1.2vmin;padding-bottom:.4vmin}
+  body.b1-revealed .ans-row{height:5.8vmin}
+  body.b1-revealed .ans-row .ans-text{font-size:3vmin}
+  body.b1-revealed .ans-row .ans-points{font-size:2.4vmin;padding:.5vmin 1.8vmin}
+  body.b1-revealed .controls{padding-top:1.2vmin}
+  body.b1-revealed .b1-add-btn{min-height:6.2vmin;margin-bottom:1vmin}
+  body.b1-revealed #showAnswersBtn{min-height:8.4vmin}
   .hint-row{display:flex;justify-content:center;margin-bottom:1.6vmin}
   .hint-btn{
     display:inline-flex;align-items:center;gap:8px;min-height:7vmin;padding:1.4vmin 3vmin;border-radius:12px;
@@ -266,7 +276,7 @@
   /* Daftar grup salah: panel tersendiri yang di-scroll di dalamnya,
      jadi berapapun barisnya tombol TAMBAH & BERIKUTNYA tetap terlihat. */
   #babak1WrongRows{
-    flex:0 1 auto;min-height:0;max-height:30vmin;overflow-y:auto;overscroll-behavior:contain;
+    flex:0 1 auto;min-height:17vmin;max-height:30vmin;overflow-y:auto;overscroll-behavior:contain;
     background:rgba(4,20,60,.55);border:1.5px solid rgba(159,208,255,.45);border-radius:14px;
     padding:1.6vmin 1.2vmin .4vmin;margin-bottom:1.2vmin;
     scrollbar-width:thin;scrollbar-color:rgba(255,209,102,.75) rgba(255,255,255,.08);
