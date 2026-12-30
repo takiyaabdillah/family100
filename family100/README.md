@@ -15,7 +15,9 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   dalam [ ]; bisa ditambah barisnya — daftar barisnya berada di panel
   tersendiri yang bisa di-scroll, tombol *Tambah* & *Berikutnya*
   selalu terlihat) + tombol *Berikutnya*; grup benar +poin penuh
-  soal. Tanpa kotak isian jawaban, tanpa Hint.
+  soal, grup salah menerima poin soal **dikurangi** angka isian
+  (cth. soal 100 poin, isi 24 → grup itu +76). Tanpa kotak isian
+  jawaban, tanpa Hint.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
   kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak
   melebar jauh. Semua ukuran di dalamnya diskalakan per `vmin`

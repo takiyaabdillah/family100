@@ -62,9 +62,12 @@ proyektor (MC mengoperasikan game, tim menjawab lewat perangkat yang sama):
   tanpa Hint); semua grup menulis jawaban di papan fisik masing-masing.
   Operator menekan **Tampilkan Jawaban** (jawaban langsung tersimpan ke
   `game_state` untuk proyektor), lalu mengisi **satu kotak isian grup
-  yang salah** — satu baris per grup, format `Grup 4 -20` — supaya
+  yang salah** — satu baris per grup, format `Grup [4] − [20]` — supaya
   pengurangan poin pas per jawaban yang salah. Grup yang tidak tertulis
-  salah mendapat **poin penuh soal itu**. Setelah soal ke-8 tampil
+  salah mendapat **poin penuh soal itu**; grup yang tertulis salah
+  mendapat poin soal dikurangi angka pengurangannya (cth. soal 100
+  poin, isi 24 → +76, jadi jaraknya dari grup benar tepat 24).
+  Setelah soal ke-8 tampil
   klasemen semua grup urut tertinggi, lalu kembali ke menu utama
   dengan skor terbawa ke babak berikutnya. Tombol babak yang sudah
   selesai meredup/nonaktif sampai satu siklus babak selesai (baru

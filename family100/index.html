@@ -1030,7 +1030,10 @@ function endRound(reason) {
         $("endText").textContent = "Peringkat akhir: " + ranked.map((t, i) => (i + 1) + ". " + t.name + " (" + (t.score || 0) + ")").join(" · ");
       } else {
         const wrongList = teams.filter((t, i) => round.wrongTeams.has(i))
-          .map((t, i) => t.name + " (−" + (round.b1Deductions && round.b1Deductions.get(teams.indexOf(t))) + ")");
+          .map((t) => {
+            const gain = total - ((round.b1Deductions && round.b1Deductions.get(teams.indexOf(t))) || 0);
+            return t.name + " (" + (gain >= 0 ? "+" : "−") + Math.abs(gain) + ")";
+          });
         const rightNames = teams.filter((t, i) => !round.wrongTeams.has(i)).map((t) => t.name);
         $("endTitle").textContent = "Jawaban Dinilai!";
         $("endText").textContent = "Benar (+" + total + "): " + (rightNames.join(", ") || "-") +
@@ -1156,6 +1159,8 @@ $("babak2Submit").addEventListener("click", () => {
    lalu isi grup yang salah. Tanpa isian jawaban & tanpa hint. */
 /* Isian salah Babak 1 terstruktur: satu baris per grup, format
    "Grup [no] − [pengurangan]" — operator tinggal mengetik angka di dalam [ ].
+   Angka pengurangan = selisih terhadap grup benar: grup salah menerima
+   poin soal dikurangi angka itu (soal 100, isi 24 → +76, jarak 24).
    Baris dibuat ulang dari nol di setiap soal (b1ResetWrongRows), jadi nilai
    soal sebelumnya tidak pernah terbawa ke soal berikutnya. */
 function b1AddWrongRow(focusIt) {
@@ -1274,7 +1279,9 @@ $("showAnswersBtn").addEventListener("click", () => {
   round.b1Deductions = parsed.deductions;
   round.b1Unmatched = [];
   teams.forEach((t, i) => {
-    t.score += parsed.deductions.has(i) ? -parsed.deductions.get(i) : total;
+    // Angka isian = pengurangan dibanding grup benar: grup salah tetap
+    // menerima poin soal dikurangi angka itu (soal 100, isi 24 → +76).
+    t.score += parsed.deductions.has(i) ? (total - parsed.deductions.get(i)) : total;
   });
   saveTeamsLocal();
   round.roundScore = total;
