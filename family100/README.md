@@ -89,7 +89,10 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   tanda ✗ besar muncul (tanpa hitungan strike).
   Setelah dinilai, tampilan berhenti dan soal berikutnya hanya
   tampil setelah admin menekan **LANJUT** (timer tidak pernah
-  jalan/berputar sendiri). 40 poin per jawaban benar unik per
+  jalan/berputar sendiri). Keadaan Babak 5 (soal, giliran, fase,
+  hasil, sisa waktu) tersinkron penuh ke layar utama tiap 1 detik,
+  dan klik mata boleh dilakukan admin dari perangkat lain sebelum
+  play. 40 poin per jawaban benar unik per
   grup (maks. 200). Seri dilanjutkan tie-breaker bergantian
   dengan alur yang sama. Set soal tersimpan di
   `bank-soal.json` kunci `"5"`.
