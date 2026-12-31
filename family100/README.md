@@ -76,28 +76,24 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   panggung menampilkan skor semua grup urut tertinggi→terendah,
   diperbarui real-time. Baris chip skor di dalam panggung dihapus.
 - **Babak 5 Grand Final — Fast Money**: 2 grup skor tertinggi
-  (bisa diganti di panel mulai), masing-masing 1 perwakilan × 5 soal
-  yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
-  Alurnya selalu dimainkan admin (bukan ketikan): soal tampil
-  dengan timer diam, admin membacakan soal lalu menekan
-  **▶ MULAI TIMER** (10 detik berjalan); peserta menjawab lisan,
-  admin memilihkannya — klik 👁 pada baris soal di papan operator
-  hanya bila jawaban peserta benar (jawaban utama tetap tertutup di
-  papan operator sampai admin menyalakan mata itu; khusus di Mode
-  Admin semua jawaban tampil di papan operator seperti babak
-  lain). Bila jawaban salah atau peserta tidak menjawab, tidak ada
-  tombol khusus: biarkan timer habis, tanda ✗ besar muncul (tanpa
-  hitungan strike, sama-sama berarti tidak dapat poin), lalu LANJUT.
-  Setelah dinilai, tampilan berhenti dan soal berikutnya hanya
-  tampil setelah admin menekan **LANJUT** (timer tidak pernah
-  jalan/berputar sendiri). Keadaan Babak 5 (soal, giliran, fase,
-  hasil, sisa waktu) tersinkron penuh ke layar utama tiap 1 detik,
-  dan klik mata boleh dilakukan admin dari perangkat lain sebelum
-  play — sebaliknya play/LANJUT dari layar utama juga diikuti
-  perangkat admin (termasuk tanda ✗ saat waktu habis). 40 poin per
-  jawaban benar unik per grup (maks. 200). Seri dilanjutkan tie-breaker bergantian
-  dengan alur yang sama. Set soal tersimpan di
-  `bank-soal.json` kunci `"5"`.
+  (bisa diganti di panel mulai), masing-masing 1 perwakilan; 5 soal
+  dari Set A (utama), B (cadangan), atau C (Gen Z) direbutkan
+  keduanya di tiap soal. Alurnya duel rebutan tanpa timer (seperti
+  Babak 3): admin mengetuk tombol buzzer grup yang tercepat
+  menekan, perwakilannya menjawab lisan, lalu admin menilai dari
+  panel kontrol — **✓ BENAR** (✓ besar, jawaban muncul, +40 poin)
+  atau **✗ SALAH** (✗ besar, jawaban tetap muncul, −40 poin).
+  Jawaban utama tetap tertutup di papan operator/proyektor sampai
+  dinilai; khusus di Mode Admin semua jawaban tampil di papan
+  operator seperti babak lain. Setelah dinilai, tampilan berhenti
+  dan soal berikutnya hanya tampil setelah admin menekan
+  **LANJUT**. Papan skor selama final diganti head-to-head dua
+  finalis yang berubah live mengikuti +40/−40. Keadaan Babak 5
+  (soal, pemenang buzzer, fase, hasil, skor) tersinkron penuh
+  antarperangkat tiap 1 detik — buzzer, penilaian, dan LANJUT dari
+  perangkat mana pun diikuti perangkat lain. Seri dilanjutkan
+  tie-breaker bergantian dengan alur yang sama. Set soal tersimpan
+  di `bank-soal.json` kunci `"5"`.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
   kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak
   melebar jauh. Semua ukuran di dalamnya diskalakan per `vmin`

@@ -204,6 +204,13 @@
     78%{opacity:1}
     100%{opacity:0;transform:scale(1.04)}
   }
+  .big-check{
+    position:absolute;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;
+    font-size:42vmin;font-weight:900;line-height:1;color:#2ee06f;
+    text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 42px rgba(46,224,111,.65);
+    opacity:0;
+  }
+  .big-check.show{animation:xPop .85s ease both}
 
   /* ===== Layar awal & panel akhir ronde ===== */
   .overlay-screen{
@@ -318,11 +325,16 @@
   .fm-finalist-label{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-weight:800;color:#dbeafe;font-size:14px}
   .fm-select{flex:1;min-width:0;background:rgba(4,20,60,.88);color:#fff;border:1.5px solid rgba(159,208,255,.6);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:800}
   .fm-turn{text-align:center;font-weight:900;color:#ffe066;font-size:2.8vmin;margin-top:1.4vmin;margin-bottom:1.2vmin;letter-spacing:.03em;line-height:1.3}
-  .fm-timer-row{display:flex;align-items:center;gap:1.5vmin;margin-bottom:1.2vmin}
-  .fm-timer-track{flex:1;height:1.6vmin;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
-  #fmTimerBar{height:100%;width:100%;background:#4ade80;border-radius:99px}
-  #fmTimerBar.low{background:#f87171}
-  #fmTimerText{font-weight:900;color:#fff;min-width:8vmin;text-align:right;font-variant-numeric:tabular-nums;font-size:2.8vmin}
+  .fm-buzz-row{display:flex;gap:1.2vmin;margin-bottom:1.2vmin}
+  .fm-buzz-row .buzz-btn{flex:1}
+  .fm-scoreboard{display:flex;align-items:stretch;justify-content:center;gap:2vmin;margin-bottom:1.4vmin}
+  .fm-sb-box{flex:1;max-width:34vmin;background:rgba(4,20,60,.72);border:1.5px solid rgba(159,208,255,.55);border-radius:14px;padding:1vmin 2vmin;text-align:center}
+  .fm-sb-box.leader{border-color:#ffd166;background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00}
+  .fm-sb-name{font-size:2.2vmin;font-weight:900;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fm-sb-score{font-size:4.6vmin;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums;line-height:1.1}
+  .fm-sb-box.leader .fm-sb-score{color:#5a3b00}
+  .fm-sb-vs{align-self:center;font-size:2.6vmin;font-weight:900;color:#ffe066}
+  body.fm-on .side-scores{display:none} /* papan skor samping diganti head-to-head 1 grup vs 1 grup selama final */
   .fm-row{height:8.5vmin}
   body.fm-on .fm-row{height:7.4vmin}
   .fm-row .fm-ans{font-size:2.7vmin;line-height:1.15}
@@ -445,9 +457,17 @@
     </div>
     <div id="fmBox" hidden>
       <div id="fmTurn" class="fm-turn">—</div>
-      <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">10.0</span></div>
-      <button type="button" class="b1-add-btn" id="fmPlayBtn" style="margin-bottom:1.2vmin" hidden>▶ MULAI TIMER 10 DETIK</button>
-      <button type="button" class="eye-btn" id="fmAdminEyeBtn" style="width:auto;height:auto;border-radius:12px;padding:1.2vmin 4vmin;margin:0 auto 1.2vmin;font-size:2.6vmin;font-weight:900" hidden>👁 SAHKAN JAWABAN PESERTA</button>
+      <div class="fm-buzz-row">
+        <button type="button" class="buzz-btn" id="fmBuzz0" data-fmbuzz="0">—</button>
+        <button type="button" class="buzz-btn" id="fmBuzz1" data-fmbuzz="1">—</button>
+      </div>
+      <div class="fm-scoreboard">
+        <div class="fm-sb-box" id="fmSb0"><div class="fm-sb-name">—</div><div class="fm-sb-score">0</div></div>
+        <div class="fm-sb-vs">VS</div>
+        <div class="fm-sb-box" id="fmSb1"><div class="fm-sb-name">—</div><div class="fm-sb-score">0</div></div>
+      </div>
+      <button type="button" class="b1-add-btn" id="fmBenarBtn" style="margin-bottom:1.2vmin;background:rgba(46,160,80,.35);border-color:rgba(140,255,180,.8);color:#d6ffe2" hidden>✓ BENAR (+40)</button>
+      <button type="button" class="b1-add-btn" id="fmSalahBtn" style="margin-bottom:1.2vmin;background:rgba(213,45,32,.35);border-color:rgba(255,180,171,.8);color:#fecaca" hidden>✗ SALAH (−40)</button>
       <button type="button" class="b1-add-btn" id="fmNextBtn" style="margin-bottom:0" hidden>LANJUT ▶</button>
     </div>
     <div id="adminManualBox" hidden>
@@ -467,6 +487,7 @@
   </div>
 
   <div class="big-x" id="bigX" aria-hidden="true">✗</div>
+  <div class="big-check" id="bigCheck" aria-hidden="true">✓</div>
 
   <!-- Halaman menu utama -->
   <div class="overlay-screen menu-screen" id="startScreen">
@@ -514,7 +535,7 @@
       <div class="admin-panel">
         <h3>Tim — Babak <span id="multiBabakLabel">1</span></h3>
         <div id="fmSetup" hidden>
-          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>1 perwakilan</b>. Setiap perwakilan menjawab <b>5 pertanyaan yang sama</b> (maks. 10 detik per soal), bergiliran antardua grup. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup.</p>
+          <p class="fm-setup-note">Grand Final Fast Money 1 vs 1: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>1 perwakilan</b>. Kelima soal <b>direbutkan lewat buzzer</b> — admin mengetuk grup tercepat, perwakilannya menjawab, lalu admin menilai <b>✓ BENAR (+40)</b> atau <b>✗ SALAH (−40)</b>, tanpa timer.</p>
           <div class="fm-set-pills" id="fmSetPills">
             <button type="button" class="bpill active" data-fmset="A">SET A · Utama</button>
             <button type="button" class="bpill" data-fmset="B">SET B · Cadangan</button>
@@ -704,7 +725,7 @@ function teamsScoresMap() {
     m["__meta"].fm = {
       mode: fm.mode, playersPerTeam: fm.playersPerTeam || 1, qPos: fm.qPos, turnIdx: fm.turnIdx, tbPos: fm.tbPos,
       phase: fm.phase || "ready", result: fm.lastResult || null,
-      remain: typeof fm.remain === "number" ? fm.remain : FM_TIME,
+      buzzTeam: fm.buzzTeam === undefined ? null : fm.buzzTeam,
       results: JSON.parse(JSON.stringify(fm.results || {})),
       points: Object.assign({}, fm.points || {}),
       tbScores: Object.assign({}, fm.tbScores || {}),
@@ -919,7 +940,7 @@ function writeGameState(phase) {
    Awalnya papan tetap kotak-kotak; jawaban muncul saat admin membukanya. */
 let lastRemoteUpdate = "";
 /* Perangkat pengikut Babak 5: terapkan snapshot keadaan FM dari perangkat
-   kontrol (soal, giliran, fase, hasil, sisa waktu) ke papan lokal. */
+   kontrol (soal, pemenang buzzer, fase, hasil, skor) ke papan lokal. */
 function applyFmRemoteSnapshot(row, snap) {
   if (!fm || !snap) return;
   const prevPhase = fm.phase || "ready";
@@ -943,27 +964,15 @@ function applyFmRemoteSnapshot(row, snap) {
   fm.syncedRemote = true;
   if (needRound && turn && q) fmShowQuestion(); // membangun round soal ini; fase/timer ditimpa snapshot di bawah
   fm.syncedRemote = true;
-  clearFmTimer();
-  const remainSnap = typeof snap.remain === "number" ? snap.remain : FM_TIME;
-  if (snap.phase === "running") {
-    let remain = remainSnap - Math.max(0, (Date.now() - Date.parse(row.updated_at || "")) / 1000);
-    if (isNaN(remain)) remain = remainSnap;
-    remain = Math.max(0.1, Math.min(FM_TIME, remain));
-    fm.phase = "running";
-    fm.busy = false;
-    startFmTimer(remain);
-  } else {
-    fm.phase = snap.phase === "judged" ? "judged" : "ready";
-    fm.busy = fm.phase === "judged";
-    fm.remain = remainSnap;
-    const bar = $("fmTimerBar"), txt = $("fmTimerText");
-    if (bar) {
-      bar.style.width = Math.max(0, Math.min(100, remainSnap / FM_TIME * 100)) + "%";
-      bar.classList.toggle("low", fm.phase === "judged" && remainSnap <= 2);
-    }
-    if (txt) txt.textContent = remainSnap.toFixed(1);
+  fm.buzzTeam = (snap.buzzTeam === undefined ? null : snap.buzzTeam);
+  fm.phase = snap.phase === "judged" ? "judged" : (snap.phase === "buzzed" ? "buzzed" : "ready");
+  fm.busy = fm.phase === "judged";
+  const turn2 = currentFmTurn();
+  if (round && turn2) { round.activeTeam = turn2.team; round.memberNo = turn2.player; }
+  if (fm.phase === "judged" && prevPhase !== "judged") {
+    if (snap.result === "correct") showBigCheck();
+    else if (snap.result === "wrong" || snap.result === "timeout") showBigX();
   }
-  if (snap.phase === "judged" && prevPhase !== "judged" && (snap.result === "wrong" || snap.result === "timeout")) showBigX();
   $("fmTurn").textContent = fmTurnLabelText();
   fmRenderBoard();
   fmRenderControls();
@@ -1839,8 +1848,6 @@ function revealBabak3Eye(i) {
 }
 $("board").addEventListener("click", (e) => {
   if (!e.target.closest) return;
-  const fmEyeBtn = e.target.closest("[data-fm-eye]");
-  if (fmEyeBtn) { fmAdminConfirm(); return; }
   const btn = e.target.closest("[data-eye]");
   if (!btn) return;
   const idx = Number(btn.dataset.eye);
@@ -1887,32 +1894,18 @@ $("showAnswersBtn").addEventListener("click", () => {
   endRound("clear");
 });
 
-/* ===== Babak 5 — Grand Final Fast Money =====
-   2 grup skor tertinggi, masing-masing 1 perwakilan menjawab 5 soal yang sama.
-   40 poin per jawaban benar unik per grup (jawaban sama tidak dihitung dua kali),
-   maks. 10 detik per soal. Seri → tie-breaker bergantian. */
+/* ===== Babak 5 — Grand Final duel rebutan 1 vs 1 (tanpa timer) =====
+   2 grup skor tertinggi, masing-masing 1 perwakilan. Tiap soal direbutkan
+   lewat buzzer; pemenang buzzer menjawab, admin menilai BENAR (+40) atau
+   SALAH (−40). Seri → tie-breaker rebutan bergantian. */
 const FM_POINTS = 40;
-const FM_TIME = 10;
 let fmTimerId = null;
-function fmIsCorrect(guessNorm, accepts) {
-  if (!guessNorm) return false;
-  return (accepts || []).some((raw) => {
-    const acc = normalize(raw);
-    if (!acc) return false;
-    if (guessNorm === acc) return true;
-    if (acc.length >= 6 && guessNorm.includes(acc)) return true;
-    if (guessNorm.length >= 4 && acc.includes(guessNorm)) return true;
-    if (fuzzyTextMatch(guessNorm, acc)) return true;
-    return false;
-  });
-}
 function currentFmTurn() {
   if (!fm) return null;
   if (fm.mode === "tb") {
     return { team: fm.tbPos % 2 === 0 ? fm.finalists[0] : fm.finalists[1], player: 1 };
   }
-  const per = fm.playersPerTeam || 1;
-  return { team: fm.finalists[Math.floor(fm.turnIdx / per)], player: (fm.turnIdx % per) + 1 };
+  return { team: (fm.buzzTeam !== null && fm.buzzTeam !== undefined ? fm.buzzTeam : fm.finalists[0]), player: 1 };
 }
 function currentFmQuestion() {
   if (!fm) return null;
@@ -1931,79 +1924,63 @@ function fmRenderBoard() {
     return `<span class="fm-chip bad">${esc(name)} ⏰</span>`;
   };
   /* Jawaban utama TETAP TERTUTUP di papan operator (dan proyektor)
-     sampai admin menyalakan mata: klik mata = sahkan jawaban peserta,
-     barulah jawaban itu terbuka + poin masuk. Pengecualian: di Mode
-     Admin semua jawaban tampil di papan operator seperti babak lain.
-     Mata pada baris soal berjalan aktif hanya saat timer berjalan. */
-  const turnNow = currentFmTurn();
+     sampai soal itu dinilai (BENAR maupun SALAH sama-sama membuka
+     jawaban). Pengecualian: di Mode Admin semua jawaban tampil di
+     papan operator seperti babak lain. */
   board.innerHTML = fm.questions.map((q, i) => {
     const isCurrent = fm.mode === "fm" && i === fm.qPos;
-    const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
-    const mid = (adminManual || anyGood) ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`; // Mode Admin: semua jawaban tampil seperti babak lain
-    const eye = isCurrent && turnNow && !fm.results[turnNow.team][i]
-      ? `<button type="button" class="eye-btn" data-fm-eye="1" ${fm.phase === "judged" ? "disabled" : ""} aria-label="Sahkan jawaban soal ${i + 1}" title="Klik bila jawaban peserta cocok dengan ini">👁</button>`
-      : "";
+    const revealedRow = fm.results[fm.finalists[0]][i] || fm.results[fm.finalists[1]][i];
+    const mid = (adminManual || revealedRow) ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
     const cur = isCurrent ? " current" : "";
-    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${eye}${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
+    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
   }).join("");
+  fmRenderScoreboard();
+}
+/* Papan skor head-to-head dua finalis selama Babak 5 — berubah live
+   mengikuti +40 (BENAR) / −40 (SALAH); pemimpin disorot emas. */
+function fmRenderScoreboard() {
+  if (!fm) return;
+  const f0 = fm.finalists[0], f1 = fm.finalists[1];
+  const p0 = fm.points[f0] || 0, p1 = fm.points[f1] || 0;
+  const setBox = (id, team, pts, lead) => {
+    const box = $(id);
+    if (!box) return;
+    box.querySelector(".fm-sb-name").textContent = teams[team] ? teams[team].name : "?";
+    box.querySelector(".fm-sb-score").textContent = pts;
+    box.classList.toggle("leader", lead);
+  };
+  setBox("fmSb0", f0, p0, p0 > p1);
+  setBox("fmSb1", f1, p1, p1 > p0);
 }
 function clearFmTimer() {
   if (fmTimerId) { clearInterval(fmTimerId); fmTimerId = null; }
 }
-function startFmTimer(startRemain) {
-  clearFmTimer();
-  const bar = $("fmTimerBar"), txt = $("fmTimerText");
-  let remain = typeof startRemain === "number" ? startRemain : FM_TIME;
-  const draw = () => {
-    if (fm) fm.remain = remain;
-    if (bar) { bar.style.width = Math.max(0, remain / FM_TIME * 100) + "%"; bar.classList.toggle("low", remain <= 2); }
-    if (txt) txt.textContent = remain.toFixed(1);
-  };
-  draw();
-  fmTimerId = setInterval(() => {
-    remain = Math.round((remain - 0.1) * 10) / 10;
-    if (remain <= 0) {
-      draw();
-      if (fm && fm.syncedRemote) { // pengikut: timer habis di sini -> tandai gagal lokal + ✗ besar (snapshot operator menimpa bila berbeda)
-        clearFmTimer();
-        fm.phase = "judged";
-        fm.busy = true;
-        const turn = currentFmTurn();
-        const qNow = currentFmQuestion();
-        if (turn && fm.mode === "fm") fm.results[turn.team][fm.qPos] = "timeout";
-        else if (turn && qNow) fm.tbResults.push({ team: turn.team, result: "timeout", answer: qNow.main });
-        fm.lastResult = "timeout";
-        showBigX();
-        fmRenderControls();
-        fmRenderBoard();
-        return;
-      }
-      fmHandleAnswer("", true);
-      return;
-    }
-    draw();
-  }, 100);
-}
-/* Kontrol alur per soal Babak 5 (selalu admin yang memainkan):
-   ready = soal tampil, timer diam menunggu ▶; running = timer jalan,
-   admin boleh klik mata/✗/waktu habis; judged = sudah dinilai,
-   hanya tombol LANJUT yang tampil. */
+/* Kontrol alur per soal Babak 5 (selalu admin yang memainkan, tanpa timer):
+   ready = menunggu buzzer grup tercepat; buzzed = pemenang buzzer sedang
+   menjawab, admin menilai BENAR/SALAH; judged = sudah dinilai (jawaban
+   terbuka, ✓/✗ besar sudah tampil), hanya tombol LANJUT yang tampil. */
 function fmRenderControls() {
   if (!fm) return;
   const ph = fm.phase || "ready";
-  const play = $("fmPlayBtn"), next = $("fmNextBtn"), eye = $("fmAdminEyeBtn");
-  if (play) play.hidden = ph !== "ready";
+  [0, 1].forEach((k) => {
+    const b = $("fmBuzz" + k);
+    if (!b) return;
+    b.textContent = teams[fm.finalists[k]] ? teams[fm.finalists[k]].name : "?";
+    b.disabled = ph !== "ready";
+    b.classList.toggle("active", fm.buzzTeam === fm.finalists[k] && ph !== "ready");
+  });
+  const benar = $("fmBenarBtn"), salah = $("fmSalahBtn"), next = $("fmNextBtn");
+  if (benar) benar.hidden = ph !== "buzzed";
+  if (salah) salah.hidden = ph !== "buzzed";
   if (next) next.hidden = ph !== "judged";
-  if (eye) eye.hidden = !(ph !== "judged" && fm.mode === "tb"); // mode fm: mata ada di baris papan
 }
 function fmTurnLabelText() {
   const turn = currentFmTurn();
   if (!turn || !fm) return "—";
   const f0 = fm.finalists[0], f1 = fm.finalists[1];
-  if (fm.mode === "tb") return "TIE-BREAKER " + (fm.tbPos + 1) + " — " + teams[turn.team].name + " menjawab · FM " + (fm.points[f0] || 0) + ":" + (fm.points[f1] || 0) + " · TB " + (fm.tbScores[f0] || 0) + ":" + (fm.tbScores[f1] || 0);
-  const per = fm.playersPerTeam || 1;
-  const playerPart = per > 1 ? " — Pemain " + turn.player + " dari " + per : "";
-  return teams[turn.team].name + playerPart + " · Soal " + (fm.qPos + 1) + "/5 · " + teams[f0].name + " " + (fm.points[f0] || 0) + " : " + (fm.points[f1] || 0) + " " + teams[f1].name;
+  if (fm.mode === "tb") return "TIE-BREAKER " + (fm.tbPos + 1) + " — perebutan buzzer · FM " + (fm.points[f0] || 0) + ":" + (fm.points[f1] || 0) + " · TB " + (fm.tbScores[f0] || 0) + ":" + (fm.tbScores[f1] || 0);
+  const who = (fm.buzzTeam !== null && fm.buzzTeam !== undefined && teams[fm.buzzTeam]) ? teams[fm.buzzTeam].name + " menjawab" : "perebutan buzzer";
+  return "Soal " + (fm.qPos + 1) + "/5 — " + who;
 }
 function fmShowQuestion() {
   const turn = currentFmTurn();
@@ -2011,7 +1988,7 @@ function fmShowQuestion() {
   if (!turn || !q) return;
   fm.busy = false;
   fm.phase = "ready";
-  fm.remain = FM_TIME;
+  fm.buzzTeam = null;
   fm.lastResult = null;
   fm.syncedRemote = false;
   if (match) match.pos = fm.mode === "tb" ? fm.tbPos : fm.qPos;
@@ -2033,58 +2010,44 @@ function fmShowQuestion() {
   fmRenderBoard();
   renderTop();
   writeGameState("playing");
-  // Timer TIDAK jalan sendiri: admin membacakan soal dulu, waktu 10 detik
-  // dimulai dari tombol ▶ MULAI TIMER. Soal berikutnya juga menunggu
-  // di-play lagi — tidak pernah loop otomatis.
-  clearFmTimer();
-  const bar = $("fmTimerBar"), txt = $("fmTimerText");
-  if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
-  if (txt) txt.textContent = FM_TIME.toFixed(1);
+  // Tanpa timer: soal ini direbutkan lewat buzzer dua finalis (tombol di fmBox).
   fmRenderControls();
 }
-function fmHandleAnswer(raw, timedOut) {
-  if (!fm || fm.busy || !round || round.over || fm.phase === "judged") return; // boleh dinilai dari fase siap (play) maupun berjalan
-  if (timedOut !== true && !String(raw || "").trim()) return;
+/* Penilaian admin atas jawaban pemenang buzzer (tanpa timer, tanpa ketikan):
+   BENAR -> ✓ besar + jawaban muncul + poin bertambah; SALAH -> ✗ besar +
+   jawaban tetap muncul tetapi poin berkurang. Keduanya berhenti di
+   tampilan LANJUT — soal berikutnya hanya setelah admin tekan LANJUT. */
+function fmAdminJudge(correct) {
+  if (!fm || fm.busy || !round || round.over || fm.phase !== "buzzed") return;
+  const q = currentFmQuestion();
+  const tim = fm.buzzTeam;
+  if (!q || tim === null || tim === undefined) return;
   fm.busy = true;
   fm.phase = "judged";
-  clearFmTimer();
-  const turn = currentFmTurn();
-  const q = currentFmQuestion();
-  const g = normalize(raw);
-  let result;
-  if (timedOut) {
-    result = "timeout";
-    showBigX(); // waktu habis tanpa jawaban benar: tanda ✗ besar muncul (tanpa hitungan strike)
-    soundWrong();
-  } else if (raw === "__benar_dari_admin__" || fmIsCorrect(g, q.a)) { // klik mata admin = peserta dinilai benar (tanpa fuzzy)
-    if (fm.mode === "fm" && fm.counted[turn.team].has(fm.qPos)) {
-      result = "dup";
-      flashWarn("Jawaban sama — tidak dihitung dua kali");
-    } else {
-      result = "correct";
-      if (fm.mode === "fm") {
-        fm.counted[turn.team].add(fm.qPos);
-        fm.points[turn.team] += FM_POINTS;
-        teams[turn.team].score += FM_POINTS;
-        saveTeamsLocal();
-      } else {
-        fm.tbScores[turn.team] = (fm.tbScores[turn.team] || 0) + 1;
-      }
-      soundCorrect();
-    }
-    round.answers[0].found = true;
+  const result = correct ? "correct" : "wrong";
+  if (correct) { showBigCheck(); soundCorrect(); } else { showBigX(); soundWrong(); }
+  round.answers[0].found = true; // jawaban muncul dalam kedua penilaian
+  if (fm.mode === "fm") {
+    fm.points[tim] = (fm.points[tim] || 0) + (correct ? FM_POINTS : -FM_POINTS);
+    teams[tim].score += correct ? FM_POINTS : -FM_POINTS;
+    saveTeamsLocal();
+    fm.results[tim][fm.qPos] = result;
   } else {
-    result = "wrong";
-    showBigX();
-    soundWrong();
+    if (correct) fm.tbScores[tim] = (fm.tbScores[tim] || 0) + 1;
+    fm.tbResults.push({ team: tim, result: result, answer: q.main });
   }
-  if (fm.mode === "fm") fm.results[turn.team][fm.qPos] = result;
-  else fm.tbResults.push({ team: turn.team, result: result, answer: q.main });
   fm.lastResult = result;
   fmRenderBoard();
   renderTop();
   writeGameState("playing");
-  fmRenderControls(); // berhenti di sini: soal berikutnya hanya tampil setelah admin tekan LANJUT
+  fmRenderControls();
+}
+function showBigCheck() {
+  const x = $("bigCheck");
+  if (!x) return;
+  x.classList.remove("show");
+  void x.offsetWidth; // paksa animasi ulang
+  x.classList.add("show");
 }
 function fmAdvance() {
   if (!fm) return;
@@ -2106,11 +2069,7 @@ function fmAdvance() {
     return;
   }
   fm.qPos++;
-  if (fm.qPos >= fm.questions.length) {
-    fm.qPos = 0;
-    fm.turnIdx++;
-    if (fm.turnIdx >= fm.finalists.length * (fm.playersPerTeam || 1)) { finishFastMoney(); return; }
-  }
+  if (fm.qPos >= fm.questions.length) { finishFastMoney(); return; }
   fmShowQuestion();
 }
 function finishFastMoney() {
@@ -2184,16 +2143,20 @@ document.querySelectorAll("#fmSetPills .bpill").forEach((b) => {
     document.querySelectorAll("#fmSetPills .bpill").forEach((x) => x.classList.toggle("active", x === b));
   });
 });
-$("fmPlayBtn").addEventListener("click", () => {
+function fmBuzz(k) {
   if (!fm || fm.busy || fm.phase !== "ready") return;
-  fm.phase = "running";
-  fm.remain = FM_TIME;
+  fm.buzzTeam = fm.finalists[k];
+  fm.phase = "buzzed";
   fm.syncedRemote = false;
-  startFmTimer();
+  $("fmTurn").textContent = fmTurnLabelText();
   fmRenderControls();
   fmRenderBoard();
-  writeGameState("playing"); // perangkat pengikut ikut masuk fase berjalan + sisa waktu 10 detik
-});
+  writeGameState("playing"); // perangkat pengikut ikut masuk fase menunggu jawaban pemenang buzzer ini
+}
+$("fmBuzz0").addEventListener("click", () => fmBuzz(0));
+$("fmBuzz1").addEventListener("click", () => fmBuzz(1));
+$("fmBenarBtn").addEventListener("click", () => fmAdminJudge(true));
+$("fmSalahBtn").addEventListener("click", () => fmAdminJudge(false));
 $("fmNextBtn").addEventListener("click", () => { if (fm) fmAdvance(); });
 
 /* ===== Mode Admin (nilai manual) =====
@@ -2239,7 +2202,7 @@ function confirmManualAnswer(i) {
 }
 function manualAdminWrong() {
   if (!round || round.over || busy) return;
-  if (fm) { fmHandleAnswer("jawaban salah dari admin", false); return; }
+  if (fm) { fmAdminJudge(false); return; }
   round.strikes += 1;
   soundWrong();
   showBigX();
@@ -2261,19 +2224,12 @@ function manualAdminWrong() {
     if (round.strikes >= MAX_STRIKE) endRound("strike");
   }, 650);
 }
-/* Klik mata di papan (baris soal berjalan) atau tombol sahkan (tie-breaker):
-   admin memilihkan jawaban peserta — hanya berlaku saat timer berjalan. */
-function fmAdminConfirm() {
-  if (!fm || fm.busy || fm.phase === "judged") return; // admin boleh menyalakan mata sebelum play sekalipun
-  fmHandleAnswer("__benar_dari_admin__", false);
-}
-$("fmAdminEyeBtn").addEventListener("click", fmAdminConfirm);
 $("adminWrongBtn").addEventListener("click", manualAdminWrong);
 $("adminModeBtn").addEventListener("click", () => {
   adminManual = !adminManual;
   persistAdminManual();
   renderAdminModeBtn();
-  if (fm) fmRenderControls(); // Babak 5 selalu dialur admin (play/klik mata/LANJUT), Mode Admin tidak mengubahnya
+  if (fm) fmRenderControls(); // Babak 5 selalu dialur admin (buzzer/BENAR/SALAH/LANJUT), Mode Admin tidak mengubahnya
   renderBoard();
   renderBabakControls();
   renderTop();
@@ -2289,7 +2245,6 @@ $("answerForm").addEventListener("submit", (e) => {
   if (!round || round.over || busy) return;
   const guess = normalize($("answerInput").value);
   if (!guess) return;
-  if (fm && selectedBabak === 5) { fmHandleAnswer($("answerInput").value, false); return; }
   const isTeams = gameMode === "teams" && match;
   if (isTeams && selectedBabak === 1) return; // Babak 1 tanpa kotak isian
   if (isTeams && selectedBabak === 3 && round.activeTeam === null) {
