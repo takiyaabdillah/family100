@@ -1034,9 +1034,21 @@ function loadB2Assignment() {
 }
 function persistB2Assignment(writeDb) {
   try { localStorage.setItem(B2_ASSIGN_KEY, JSON.stringify({ nums: b2Assignment, at: b2AssignmentAt })); } catch (e) { /* abaikan */ }
-  if (writeDb && sbConnected && b2Assignment) {
-    sbPatch("game_state", 1, { assignment: { nums: b2Assignment, at: b2AssignmentAt } }).catch(() => {});
-  }
+  if (writeDb && sbConnected && b2Assignment) writeB2AssignmentRemote();
+}
+/* Undian Babak 2 disinkronkan antar perangkat lewat file storage
+   b2-assign.json (bucket instan) — tanpa perlu kolom database baru. */
+function writeB2AssignmentRemote() {
+  try {
+    fetch(SB_URL + "/storage/v1/object/instan/b2-assign.json", {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json", "x-upsert": "true", "Cache-Control": "no-cache"
+      },
+      body: JSON.stringify({ nums: b2Assignment, at: b2AssignmentAt })
+    }).catch(() => {});
+  } catch (e) { /* abaikan */ }
 }
 function shuffleB2Assignment() {
   const n = Math.max(1, poolOf(2).length);
@@ -1061,10 +1073,11 @@ function adoptRemoteB2Assignment(remote) {
 async function fetchB2AssignmentRemote() {
   if (!sbConnected || document.hidden) return;
   try {
-    const rows = await sbGet("game_state?select=assignment&id=eq.1");
-    const remote = Array.isArray(rows) && rows[0] ? rows[0].assignment : null;
+    const res = await fetch(SB_URL + "/storage/v1/object/public/instan/b2-assign.json?t=" + Date.now(), { cache: "no-cache" });
+    if (!res.ok) return;
+    const remote = await res.json();
     if (adoptRemoteB2Assignment(remote)) renderB2Assignment();
-  } catch (e) { /* kolom assignment belum ada / offline: pakai salinan lokal */ }
+  } catch (e) { /* offline: pakai salinan lokal */ }
 }
 let b2PollTimer = null;
 function startB2AssignPolling() {

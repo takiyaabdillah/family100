@@ -20,11 +20,11 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   jawaban, tanpa Hint.
 - **Babak 2 Adu Survei (bergiliran)**: di panel mulai tombol
   **ACAK** membagikan nomor soal 1–10 ke tiap grup (hasil undian
-  tersimpan di perangkat dan tersinkron antar perangkat lewat
-  `game_state.assignment` di Supabase — sama untuk Mode Admin/
-  non-admin; perangkat lain mengambil undian terbaru otomatis.
-  Membutuhkan kolom `assignment` pada `game_state` (lihat
-  `schema-game.sql`); permainan jalan dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
+  tersimpan di perangkat dan tersinkron antar perangkat lewat file
+  `b2-assign.json` di bucket storage `instan` — sama untuk Mode
+  Admin/non-admin; perangkat lain mengambil undian terbaru otomatis
+  (tanpa perubahan skema database); permainan jalan dari Grup 1
+  sesuai nomornya. Operator mengetik tebakan grup yang
   giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
   giliran selesai.
 - **Mode Admin (nilai manual)**: toggle di menu utama. Papan di layar
