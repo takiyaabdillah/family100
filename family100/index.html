@@ -514,7 +514,7 @@
       <div class="admin-panel">
         <h3>Tim — Babak <span id="multiBabakLabel">1</span></h3>
         <div id="fmSetup" hidden>
-          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>2 perwakilan</b>. Setiap pemain menjawab <b>5 pertanyaan yang sama</b> (maks. 10 detik per soal). Jawaban sama dalam satu grup tidak dihitung dua kali. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup. Pemain kedua menjawab tanpa mendengar jawaban pemain pertama bila memungkinkan.</p>
+          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>1 perwakilan</b>. Setiap perwakilan menjawab <b>5 pertanyaan yang sama</b> (maks. 10 detik per soal), bergiliran antardua grup. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup.</p>
           <div class="fm-set-pills" id="fmSetPills">
             <button type="button" class="bpill active" data-fmset="A">SET A · Utama</button>
             <button type="button" class="bpill" data-fmset="B">SET B · Cadangan</button>
@@ -702,7 +702,7 @@ function teamsScoresMap() {
     // Snapshot Babak 5: perangkat pengikut (layar utama) menerapkan keadaan
     // yang sama persis — soal/giliran/fase/hasil/sisa waktu — dari perangkat kontrol.
     m["__meta"].fm = {
-      mode: fm.mode, qPos: fm.qPos, turnIdx: fm.turnIdx, tbPos: fm.tbPos,
+      mode: fm.mode, playersPerTeam: fm.playersPerTeam || 1, qPos: fm.qPos, turnIdx: fm.turnIdx, tbPos: fm.tbPos,
       phase: fm.phase || "ready", result: fm.lastResult || null,
       remain: typeof fm.remain === "number" ? fm.remain : FM_TIME,
       results: JSON.parse(JSON.stringify(fm.results || {})),
@@ -924,6 +924,7 @@ function applyFmRemoteSnapshot(row, snap) {
   if (!fm || !snap) return;
   const prevPhase = fm.phase || "ready";
   fm.mode = snap.mode || fm.mode;
+  if (snap.playersPerTeam) fm.playersPerTeam = snap.playersPerTeam;
   fm.qPos = snap.qPos || 0;
   fm.turnIdx = snap.turnIdx || 0;
   fm.tbPos = snap.tbPos || 0;
@@ -1887,7 +1888,7 @@ $("showAnswersBtn").addEventListener("click", () => {
 });
 
 /* ===== Babak 5 — Grand Final Fast Money =====
-   2 grup skor tertinggi, masing-masing 2 perwakilan menjawab 5 soal yang sama.
+   2 grup skor tertinggi, masing-masing 1 perwakilan menjawab 5 soal yang sama.
    40 poin per jawaban benar unik per grup (jawaban sama tidak dihitung dua kali),
    maks. 10 detik per soal. Seri → tie-breaker bergantian. */
 const FM_POINTS = 40;
@@ -1910,7 +1911,8 @@ function currentFmTurn() {
   if (fm.mode === "tb") {
     return { team: fm.tbPos % 2 === 0 ? fm.finalists[0] : fm.finalists[1], player: 1 };
   }
-  return { team: fm.finalists[fm.turnIdx < 2 ? 0 : 1], player: (fm.turnIdx % 2) + 1 };
+  const per = fm.playersPerTeam || 1;
+  return { team: fm.finalists[Math.floor(fm.turnIdx / per)], player: (fm.turnIdx % per) + 1 };
 }
 function currentFmQuestion() {
   if (!fm) return null;
@@ -1999,7 +2001,9 @@ function fmTurnLabelText() {
   if (!turn || !fm) return "—";
   const f0 = fm.finalists[0], f1 = fm.finalists[1];
   if (fm.mode === "tb") return "TIE-BREAKER " + (fm.tbPos + 1) + " — " + teams[turn.team].name + " menjawab · FM " + (fm.points[f0] || 0) + ":" + (fm.points[f1] || 0) + " · TB " + (fm.tbScores[f0] || 0) + ":" + (fm.tbScores[f1] || 0);
-  return teams[turn.team].name + " — Pemain " + turn.player + " dari 2 · Soal " + (fm.qPos + 1) + "/5 · " + teams[f0].name + " " + (fm.points[f0] || 0) + " : " + (fm.points[f1] || 0) + " " + teams[f1].name;
+  const per = fm.playersPerTeam || 1;
+  const playerPart = per > 1 ? " — Pemain " + turn.player + " dari " + per : "";
+  return teams[turn.team].name + playerPart + " · Soal " + (fm.qPos + 1) + "/5 · " + teams[f0].name + " " + (fm.points[f0] || 0) + " : " + (fm.points[f1] || 0) + " " + teams[f1].name;
 }
 function fmShowQuestion() {
   const turn = currentFmTurn();
@@ -2052,7 +2056,7 @@ function fmHandleAnswer(raw, timedOut) {
     result = "timeout";
     showBigX(); // waktu habis tanpa jawaban benar: tanda ✗ besar muncul (tanpa hitungan strike)
     soundWrong();
-  } else if (fmIsCorrect(g, q.a)) {
+  } else if (raw === "__benar_dari_admin__" || fmIsCorrect(g, q.a)) { // klik mata admin = peserta dinilai benar (tanpa fuzzy)
     if (fm.mode === "fm" && fm.counted[turn.team].has(fm.qPos)) {
       result = "dup";
       flashWarn("Jawaban sama — tidak dihitung dua kali");
@@ -2105,7 +2109,7 @@ function fmAdvance() {
   if (fm.qPos >= fm.questions.length) {
     fm.qPos = 0;
     fm.turnIdx++;
-    if (fm.turnIdx >= 4) { finishFastMoney(); return; }
+    if (fm.turnIdx >= fm.finalists.length * (fm.playersPerTeam || 1)) { finishFastMoney(); return; }
   }
   fmShowQuestion();
 }
@@ -2153,7 +2157,7 @@ function startFastMoney() {
   document.body.classList.add("fm-on");
   fm = {
     mode: "fm", setKey: setKey, questions: questions, tiebreak: fastMoneyData.tiebreak || [],
-    finalists: [f1, f2], turnIdx: 0, qPos: 0,
+    finalists: [f1, f2], playersPerTeam: 1, turnIdx: 0, qPos: 0,
     points: { [f1]: 0, [f2]: 0 },
     counted: { [f1]: new Set(), [f2]: new Set() },
     results: { [f1]: Array(questions.length).fill(null), [f2]: Array(questions.length).fill(null) },
@@ -2261,8 +2265,7 @@ function manualAdminWrong() {
    admin memilihkan jawaban peserta — hanya berlaku saat timer berjalan. */
 function fmAdminConfirm() {
   if (!fm || fm.busy || fm.phase === "judged") return; // admin boleh menyalakan mata sebelum play sekalipun
-  const q = currentFmQuestion();
-  if (q) fmHandleAnswer(q.main, false);
+  fmHandleAnswer("__benar_dari_admin__", false);
 }
 $("fmAdminEyeBtn").addEventListener("click", fmAdminConfirm);
 $("adminWrongBtn").addEventListener("click", manualAdminWrong);

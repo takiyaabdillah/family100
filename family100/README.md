@@ -76,7 +76,7 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   panggung menampilkan skor semua grup urut tertinggi→terendah,
   diperbarui real-time. Baris chip skor di dalam panggung dihapus.
 - **Babak 5 Grand Final — Fast Money**: 2 grup skor tertinggi
-  (bisa diganti di panel mulai), masing-masing 2 perwakilan × 5 soal
+  (bisa diganti di panel mulai), masing-masing 1 perwakilan × 5 soal
   yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
   Alurnya selalu dimainkan admin (bukan ketikan): soal tampil
   dengan timer diam, admin membacakan soal lalu menekan
