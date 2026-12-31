@@ -523,7 +523,7 @@
           <label class="fm-finalist-label">Finalis 2 <select id="fmFinalist2" class="fm-select" aria-label="Finalis 2"></select></label>
         </div>
         <div id="b2Setup" hidden>
-          <p class="fm-setup-note">Babak 2: setiap grup mendapat <b>1 soal</b>. Tekan <b>ACAK</b> untuk membagikan nomor soal, lalu permainan dimulai dari Grup 1 sesuai nomornya, bergiliran sampai Grup 10.</p>
+          <p class="fm-setup-note" id="assignSetupNote">Babak 2: setiap grup mendapat <b>1 soal</b>. Tekan <b>ACAK</b> untuk membagikan nomor soal, lalu permainan dimulai dari Grup 1 sesuai nomornya, bergiliran sampai Grup 10.</p>
           <div id="b2AssignList" class="b2-assign-grid"></div>
           <div class="a-actions"><button type="button" class="big-btn" id="b2AcakBtn">🎲 ACAK NOMOR SOAL</button></div>
         </div>
@@ -852,7 +852,7 @@ async function loadGameRemote() {
       if (srow && srow.scores) {
         teams.forEach((t) => { if (typeof srow.scores[t.id] === "number") t.score = srow.scores[t.id]; });
       }
-      if (srow && srow.assignment) adoptRemoteB2Assignment(srow.assignment);
+      if (srow && srow.assignment) adoptRemoteBabakAssignment(srow.assignment, 2); // kolom lama game_state.assignment = undian Babak 2
       if (srow && srow.updated_at) lastRemoteUpdate = srow.updated_at;
     } catch (e) { /* abaikan */ }
     if (Array.isArray(qs) && qs.length === 0) {
@@ -1000,10 +1000,11 @@ let adminManual = false; // Mode Admin: jawaban tampil semua di layar operator, 
 try { adminManual = localStorage.getItem("gensora-family100-admin-manual-v1") === "1"; } catch (e) { /* abaikan */ }
 function persistAdminManual() { try { localStorage.setItem("gensora-family100-admin-manual-v1", adminManual ? "1" : "0"); } catch (e) { /* abaikan */ } }
 function renderAdminModeBtn() { const l = $("adminModeLabel"); if (l) l.textContent = adminManual ? "MODE ADMIN: AKTIF (nilai manual)" : "MODE ADMIN: NONAKTIF"; }
-let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
-let b2AssignmentAt = ""; // timestamp undian terakhir (untuk sinkron antar perangkat)
-const B2_ASSIGN_KEY = "gensora-family100-b2assign-v1";
-loadB2Assignment();
+const babakAssign = { 2: { nums: null, at: "" }, 4: { nums: null, at: "" } }; // nomor soal (indeks pool) per grup, hasil undian ACAK Babak 2 & 4
+const BABAK_ASSIGN_KEYS = { 2: "gensora-family100-b2assign-v1", 4: "gensora-family100-b4assign-v1" };
+function babakAssignFile(b) { return b === 4 ? "b4-assign.json" : "b2-assign.json"; }
+loadBabakAssignment(2);
+loadBabakAssignment(4);
 let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
 
 function currentQuestion() { return (poolByBabak[progress.babak] || [])[progress.order[progress.idx]]; }
@@ -1080,8 +1081,8 @@ function renderTop() {
   }
   $("strikesRow").hidden = gameMode === "teams" && selectedBabak === 1;
   if (gameMode === "teams" && match) {
-    $("levelPill").textContent = (selectedBabak === 2 && teams[match.pos])
-      ? "Babak 2 · " + teams[match.pos].name + " · Soal " + (match.queue[match.pos] + 1)
+    $("levelPill").textContent = ((selectedBabak === 2 || selectedBabak === 4) && teams[match.pos])
+      ? "Babak " + selectedBabak + " · " + teams[match.pos].name + " · Soal " + (match.queue[match.pos] + 1)
       : "Babak " + selectedBabak + " · Soal " + (match.pos + 1) + "/" + match.queue.length;
     const at = round && round.activeTeam !== null && round.activeTeam !== undefined ? round.activeTeam : 0;
     $("scorePill").textContent = selectedBabak === 1 && round
@@ -1240,79 +1241,85 @@ document.addEventListener("click", (e) => {
   if (e.target.closest && (e.target.closest("[data-team]") || e.target.closest("[data-buzz]"))) return;
   hideManualAddPoints();
 });
-function loadB2Assignment() {
+function loadBabakAssignment(b) {
   try {
-    const p = JSON.parse(localStorage.getItem(B2_ASSIGN_KEY) || "null");
+    const p = JSON.parse(localStorage.getItem(BABAK_ASSIGN_KEYS[b]) || "null");
     const ok = (arr) => Array.isArray(arr) && arr.length === teams.length && arr.every((v) => Number.isInteger(v) && v >= 0);
-    if (ok(p)) { b2Assignment = p.slice(); b2AssignmentAt = ""; }
-    else if (p && ok(p.nums)) { b2Assignment = p.nums.slice(); b2AssignmentAt = String(p.at || ""); }
+    if (ok(p)) { babakAssign[b].nums = p.slice(); babakAssign[b].at = ""; }
+    else if (p && ok(p.nums)) { babakAssign[b].nums = p.nums.slice(); babakAssign[b].at = String(p.at || ""); }
   } catch (e) { /* abaikan */ }
 }
-function persistB2Assignment(writeDb) {
-  try { localStorage.setItem(B2_ASSIGN_KEY, JSON.stringify({ nums: b2Assignment, at: b2AssignmentAt })); } catch (e) { /* abaikan */ }
-  if (writeDb && sbConnected && b2Assignment) writeB2AssignmentRemote();
+function persistBabakAssignment(b, writeDb) {
+  try { localStorage.setItem(BABAK_ASSIGN_KEYS[b], JSON.stringify({ nums: babakAssign[b].nums, at: babakAssign[b].at })); } catch (e) { /* abaikan */ }
+  if (writeDb && sbConnected && babakAssign[b].nums) writeBabakAssignmentRemote(b);
 }
-/* Undian Babak 2 disinkronkan antar perangkat lewat file storage
-   b2-assign.json (bucket instan) — tanpa perlu kolom database baru. */
-function writeB2AssignmentRemote() {
+/* Undian Babak 2 & 4 disinkronkan antar perangkat lewat file storage
+   b2-assign.json / b4-assign.json (bucket instan) — tanpa kolom DB baru. */
+function writeBabakAssignmentRemote(b) {
   try {
-    fetch(SB_URL + "/storage/v1/object/instan/b2-assign.json", {
+    fetch(SB_URL + "/storage/v1/object/instan/" + babakAssignFile(b), {
       method: "POST",
       headers: {
         "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
         "Content-Type": "application/json", "x-upsert": "true", "Cache-Control": "no-cache"
       },
-      body: JSON.stringify({ nums: b2Assignment, at: b2AssignmentAt })
+      body: JSON.stringify({ nums: babakAssign[b].nums, at: babakAssign[b].at })
     }).catch(() => {});
   } catch (e) { /* abaikan */ }
 }
-function shuffleB2Assignment() {
-  const n = Math.max(1, poolOf(2).length);
+function shuffleBabakAssignment(b) {
+  const n = Math.max(1, poolOf(b).length);
   const perm = shuffle(Array.from({ length: n }, (_, i) => i));
-  b2Assignment = teams.map((_, ti) => perm[ti % n]);
-  b2AssignmentAt = new Date().toISOString();
-  persistB2Assignment(true);
+  babakAssign[b].nums = teams.map((_, ti) => perm[ti % n]);
+  babakAssign[b].at = new Date().toISOString();
+  persistBabakAssignment(b, true);
 }
-function adoptRemoteB2Assignment(remote) {
-  if (!remote || !Array.isArray(remote.nums)) return false;
+function adoptRemoteBabakAssignment(remote, b) {
+  if (!remote || !Array.isArray(remote.nums) || !babakAssign[b]) return false;
   const nums = remote.nums;
   if (nums.length !== teams.length || nums.some((v) => !Number.isInteger(v) || v < 0)) return false;
   const at = String(remote.at || "");
-  if (b2Assignment && !at) return false;
-  if (at && b2AssignmentAt && at <= b2AssignmentAt) return false;
-  b2Assignment = nums.slice();
-  b2AssignmentAt = at;
-  persistB2Assignment(false);
-  renderB2Assignment();
+  if (babakAssign[b].nums && !at) return false;
+  if (at && babakAssign[b].at && at <= babakAssign[b].at) return false;
+  babakAssign[b].nums = nums.slice();
+  babakAssign[b].at = at;
+  persistBabakAssignment(b, false);
+  if (selectedBabak === b) renderBabakAssignment(b);
   return true;
 }
-async function fetchB2AssignmentRemote() {
+async function fetchBabakAssignmentRemote(b) {
   if (!sbConnected || document.hidden) return;
   try {
-    const res = await fetch(SB_URL + "/storage/v1/object/public/instan/b2-assign.json?t=" + Date.now(), { cache: "no-cache" });
+    const res = await fetch(SB_URL + "/storage/v1/object/public/instan/" + babakAssignFile(b) + "?t=" + Date.now(), { cache: "no-cache" });
     if (!res.ok) return;
     const remote = await res.json();
-    if (adoptRemoteB2Assignment(remote)) renderB2Assignment();
+    if (adoptRemoteBabakAssignment(remote, b) && selectedBabak === b) renderBabakAssignment(b);
   } catch (e) { /* offline: pakai salinan lokal */ }
 }
-let b2PollTimer = null;
-function startB2AssignPolling() {
-  if (b2PollTimer) return;
-  b2PollTimer = setInterval(fetchB2AssignmentRemote, 4000);
+let babakAssignPollTimer = null;
+function startBabakAssignPolling() {
+  if (babakAssignPollTimer) return;
+  babakAssignPollTimer = setInterval(() => { fetchBabakAssignmentRemote(2); fetchBabakAssignmentRemote(4); }, 4000);
 }
-function ensureB2Assignment() {
-  const n = poolOf(2).length;
+function ensureBabakAssignment(b) {
+  const n = poolOf(b).length;
   if (!n) return;
-  if (!Array.isArray(b2Assignment) || b2Assignment.length !== teams.length || b2Assignment.some((v) => !(v >= 0 && v < n))) shuffleB2Assignment();
+  const cur = babakAssign[b] && babakAssign[b].nums;
+  if (!Array.isArray(cur) || cur.length !== teams.length || cur.some((v) => !(v >= 0 && v < n))) shuffleBabakAssignment(b);
 }
-function renderB2Assignment() {
-  ensureB2Assignment();
+function renderBabakAssignment(b) {
+  ensureBabakAssignment(b);
   const wrap = $("b2AssignList");
   if (!wrap) return;
-  wrap.innerHTML = teams.map((t, i) => `<div class="b2-assign-item"><span>${esc(t.name)}</span><b>Soal ${b2Assignment[i] + 1}</b></div>`).join("");
-  fetchB2AssignmentRemote();
+  wrap.innerHTML = teams.map((t, i) => `<div class="b2-assign-item"><span>${esc(t.name)}</span><b>Soal ${babakAssign[b].nums[i] + 1}</b></div>`).join("");
+  fetchBabakAssignmentRemote(b);
 }
-$("b2AcakBtn").addEventListener("click", () => { shuffleB2Assignment(); renderB2Assignment(); soundCorrect(); });
+$("b2AcakBtn").addEventListener("click", () => {
+  const b = selectedBabak === 4 ? 4 : 2;
+  shuffleBabakAssignment(b);
+  renderBabakAssignment(b);
+  soundCorrect();
+});
 
 function renderBabak2Inputs() {
   const wrap = $("babak2Inputs");
@@ -1325,7 +1332,7 @@ function renderBabakControls() {
   $("babak2Box").hidden = true; // Babak 2 kini bergiliran per grup memakai satu kotak isian
   $("buzzerBox").hidden = !(isTeams && b === 3);
   $("answerForm").hidden = (isTeams && b === 1) || adminManual;
-  document.querySelector(".hint-row").hidden = (isTeams && (b === 1 || b === 2 || b === 5)) || adminManual;
+  document.querySelector(".hint-row").hidden = (isTeams && (b === 1 || b === 2 || b === 4 || b === 5)) || adminManual;
   $("babak1Box").hidden = !(isTeams && b === 1);
   $("fmBox").hidden = !(isTeams && b === 5 && fm);
   $("adminManualBox").hidden = !(adminManual && !(isTeams && b === 1));
@@ -1390,9 +1397,9 @@ function startBabakMatch(b) {
   renderBabakPills();
   if (b !== 5 && fm) { clearFmTimer(); fm = null; document.body.classList.remove("fm-on"); }
   if (b === 5) { startFastMoney(); return; }
-  if (b === 2) {
-    ensureB2Assignment();
-    match = { babak: 2, queue: b2Assignment.slice(), pos: 0 };
+  if (b === 2 || b === 4) {
+    ensureBabakAssignment(b);
+    match = { babak: b, queue: babakAssign[b].nums.slice(), pos: 0 };
     gameMode = "teams";
     $("multiScreen").hidden = true;
     $("startScreen").hidden = true;
@@ -1401,7 +1408,7 @@ function startBabakMatch(b) {
     return;
   }
   const arr = poolOf(b);
-  const take = b === 2 ? 6 : b === 3 ? 5 : arr.length;
+  const take = b === 3 ? 5 : arr.length;
   match = { babak: b, queue: shuffle(arr.map((_, i) => i)).slice(0, Math.min(take, arr.length)), pos: 0 };
   gameMode = "teams";
   $("multiScreen").hidden = true;
@@ -2090,9 +2097,6 @@ function confirmManualAnswer(i) {
   if (allFound) {
     busy = true;
     setTimeout(() => { busy = false; endRound("clear"); }, 650);
-  } else if (isTeams && selectedBabak === 4) {
-    round.memberNo += 1;
-    renderTop();
   }
 }
 function manualAdminWrong() {
@@ -2114,12 +2118,6 @@ function manualAdminWrong() {
       renderTop();
       writeGameState("playing");
       if (round.lockedTeams.size >= teams.length) endRound("strike");
-      return;
-    }
-    if (isTeams && selectedBabak === 4) {
-      if (round.strikes >= MAX_STRIKE) { endRound("strike"); return; }
-      round.memberNo += 1;
-      renderTop();
       return;
     }
     if (round.strikes >= MAX_STRIKE) endRound("strike");
@@ -2201,10 +2199,6 @@ $("answerForm").addEventListener("submit", (e) => {
       // benar. Tim buzzer tetap giliran menjawab sisa jawaban soal ini
       // sampai semuanya terbuka (allFound) atau semua tim terkunci.
       $("answerInput").focus();
-    } else if (isTeams && selectedBabak === 4) {
-      round.memberNo += 1;
-      renderTop();
-      $("answerInput").focus();
     }
   } else {
     round.strikes += 1;
@@ -2232,13 +2226,6 @@ $("answerForm").addEventListener("submit", (e) => {
         return;
       }
       if (isTeams && selectedBabak === 1) { endRound("rotate"); return; }
-      if (isTeams && selectedBabak === 4) {
-        if (round.strikes >= MAX_STRIKE) { endRound("strike"); return; }
-        round.memberNo += 1;
-        renderTop();
-        $("answerInput").focus();
-        return;
-      }
       if (round.strikes >= MAX_STRIKE) endRound("strike");
       else $("answerInput").focus();
     }, 650);
@@ -2283,13 +2270,16 @@ function renderBabakPills() {
 function renderTeamListPanel() {
   $("multiBabakLabel").textContent = selectedBabak;
   const isFm = selectedBabak === 5;
-  const isB2 = selectedBabak === 2;
+  const isAssign = selectedBabak === 2 || selectedBabak === 4; // Babak 4 cara kerjanya sama persis dengan Babak 2 (undian ACAK per grup)
   $("fmSetup").hidden = !isFm;
-  // Babak 2 & 5 tidak butuh grid isian nama grup di layar mulai.
-  $("multiTeamList").style.display = (isFm || isB2) ? "none" : "";
+  // Babak 2, 4 & 5 tidak butuh grid isian nama grup di layar mulai.
+  $("multiTeamList").style.display = (isFm || isAssign) ? "none" : "";
   if (isFm) populateFmSetup();
-  $("b2Setup").hidden = !isB2;
-  if (isB2) renderB2Assignment();
+  $("b2Setup").hidden = !isAssign;
+  if (isAssign) {
+    $("assignSetupNote").innerHTML = "Babak " + selectedBabak + ": setiap grup mendapat <b>1 soal</b>. Tekan <b>ACAK</b> untuk membagikan nomor soal, lalu permainan dimulai dari Grup 1 sesuai nomornya, bergiliran sampai Grup 10.";
+    renderBabakAssignment(selectedBabak);
+  }
   $("multiTeamList").innerHTML = teams.map((t, i) => `
     <div class="multi-team-cell">
       <input class="a-field" data-multiteam="${i}" type="text" maxlength="30" value="${esc(t.name)}" aria-label="Nama tim ${i + 1}" />
@@ -2312,7 +2302,7 @@ async function saveMultiTeamNames() {
 $("menuMultiBtn").addEventListener("click", () => { renderTeamListPanel(); $("multiScreen").hidden = false; });
 $("multiBack").addEventListener("click", () => { $("multiScreen").hidden = true; });
 $("multiStartBtn").addEventListener("click", async () => {
-  if (selectedBabak !== 5 && selectedBabak !== 2) await saveMultiTeamNames();
+  if (selectedBabak !== 5 && selectedBabak !== 2 && selectedBabak !== 4) await saveMultiTeamNames();
   startBabakMatch(selectedBabak);
 });
 document.querySelectorAll("#babakPills .bpill[data-babak]").forEach((b) => {
@@ -2599,7 +2589,7 @@ startRemotePolling();
 renderTop();
 loadBankFallback();
 loadFastMoneyBank();
-startB2AssignPolling();
+startBabakAssignPolling();
 loadGameRemote();
 </script>
 </body>

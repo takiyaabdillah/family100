@@ -48,6 +48,15 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   jawaban salah (tim yang salah terkunci untuk soal itu; tim lain
   berebut buzzer lagi). Berlaku sama di Mode Admin: klik 👁 tidak
   lagi menutup soal pada jawaban pertama.
+- **Babak 4 sama persis dengan Babak 2**: tombol **ACAK** di panel
+  mulai membagikan nomor soal (dari bank Babak 4 yang sudah ada)
+  ke tiap grup; hasil undian tersimpan di perangkat
+  (`gensora-family100-b4assign-v1`) dan tersinkron antar perangkat
+  lewat file `b4-assign.json` di bucket storage `instan`.
+  Permainan jalan dari Grup 1 sesuai nomornya, bergiliran:
+  cocok = poin jawaban itu untuk grupnya (grup yang sama lanjut
+  sampai semua jawaban terbuka), 3 salah = giliran selesai.
+  Berlaku sama di Mode Admin (klik 👁 / ✗ Salah).
 - **Mode Admin (nilai manual)**: toggle di menu utama. Papan di layar
   operator menampilkan semua jawaban sejak awal; peserta menjawab
   lisan, admin klik 👁 pada baris yang paling dekat maksud peserta →
