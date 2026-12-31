@@ -1857,18 +1857,20 @@ function fmRenderBoard() {
     if (res === "wrong") return `<span class="fm-chip bad">${esc(name)} ✗</span>`;
     return `<span class="fm-chip bad">${esc(name)} ⏰</span>`;
   };
-  /* Jawaban utama selalu terlihat di papan OPERATOR (Babak 5 selalu
-     dipilih admin); di proyektor sinkron game_state hanya membuka
-     jawaban yang sudah disahkan. Mata pada baris soal berjalan:
-     aktif hanya saat timer sedang berjalan. */
+  /* Jawaban utama TETAP TERTUTUP di papan operator (dan proyektor)
+     sampai admin menyalakan mata: klik mata = sahkan jawaban peserta,
+     barulah jawaban itu terbuka + poin masuk. Mata pada baris soal
+     berjalan aktif hanya saat timer sedang berjalan. */
   const turnNow = currentFmTurn();
   board.innerHTML = fm.questions.map((q, i) => {
     const isCurrent = fm.mode === "fm" && i === fm.qPos;
+    const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
+    const mid = anyGood ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
     const eye = isCurrent && turnNow && !fm.results[turnNow.team][i]
       ? `<button type="button" class="eye-btn" data-fm-eye="1" ${fm.phase === "running" ? "" : "disabled"} aria-label="Sahkan jawaban soal ${i + 1}" title="Klik bila jawaban peserta cocok dengan ini">👁</button>`
       : "";
     const cur = isCurrent ? " current" : "";
-    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${esc(q.main)}</span>${eye}${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
+    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${eye}${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
   }).join("");
 }
 function clearFmTimer() {

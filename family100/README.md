@@ -82,7 +82,8 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   dengan timer diam, admin membacakan soal lalu menekan
   **▶ MULAI TIMER** (10 detik berjalan); peserta menjawab lisan,
   admin memilihkannya — klik 👁 pada baris soal di papan operator
-  (jawaban utama terlihat di papan operator) untuk benar, atau
+  untuk benar (jawaban utama tetap tertutup di papan operator
+  sampai admin menyalakan mata itu), atau
   tombol **✗ SALAH** bila tidak cocok; waktu habis juga dinilai.
   Setelah dinilai, tampilan berhenti dan soal berikutnya hanya
   tampil setelah admin menekan **LANJUT** (timer tidak pernah
