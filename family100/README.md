@@ -37,7 +37,11 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   baris itu — operator mengetik angka (mis. `20`) lalu Enter, poin
   langsung bertambah ke grup itu (Esc batal; berlaku juga untuk grup
   yang terkunci; klik 2x tombol grup di buzzer membuka kotak yang
-  sama). Satu jawaban benar
+  sama). Di mode biasa pun tiap baris jawaban Babak 3 punya tombol
+  👁 di papan operator laptop: klik mata = sahkan jawaban peserta
+  itu (terbuka, poinnya masuk tim buzzer aktif — tim buzzer harus
+  dipilih dulu), jadi jawaban bisa dibuka satu per satu tanpa
+  mengetik. Satu jawaban benar
   membuka jawaban itu saja dan tim yang sama lanjut menjawab sisa
   jawaban — soal baru selesai (dan boleh lanjut ke soal berikutnya)
   setelah **semua jawaban terbuka**, atau semua tim terkunci karena

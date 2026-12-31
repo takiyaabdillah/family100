@@ -1031,9 +1031,9 @@ function renderBoard() {
       if (ci < a.hints) return `<span class="slot hint">${esc(ch)}</span>`;
       return `<span class="slot"></span>`;
     }).join("");
-    const showEye = gameMode === "teams" && selectedBabak === 1 && !round.b1Revealed && !round.over;
+    const showEye = gameMode === "teams" && (selectedBabak === 1 || selectedBabak === 3) && !round.b1Revealed && !round.over;
     const eye = showEye
-      ? `<button type="button" class="eye-btn" data-eye="${i}" aria-label="Buka jawaban ${i + 1}" title="Buka jawaban ini">👁</button>`
+      ? `<button type="button" class="eye-btn" data-eye="${i}" aria-label="${selectedBabak === 3 ? "Sahkan jawaban" : "Buka jawaban"} ${i + 1}" title="${selectedBabak === 3 ? "Klik bila jawaban peserta cocok dengan ini" : "Buka jawaban ini"}">👁</button>`
       : "";
     return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}${eye}</div>`;
   }).join("");
@@ -1726,12 +1726,41 @@ function revealBabak1Eye(i) {
   writeGameState("playing");
   soundCorrect();
 }
+/* Babak 3 (mode biasa): tombol mata di tiap baris jawaban — klik untuk
+   sahkan jawaban yang diucapkan peserta: jawaban itu terbuka dan poinnya
+   masuk tim buzzer yang aktif. Sama seperti klik mata Mode Admin, hanya
+   tanpa perlu mengaktifkan Mode Admin (papan tetap tampil slot huruf). */
+function revealBabak3Eye(i) {
+  if (!round || round.over || busy || gameMode !== "teams" || selectedBabak !== 3) return;
+  const a = round.answers[i];
+  if (!a || a.found) return;
+  if (round.activeTeam === null || round.activeTeam === undefined) {
+    flashWarn("Pilih tim yang menekan buzzer dulu!");
+    return;
+  }
+  a.found = true;
+  a.hints = 0;
+  round.roundScore += a.points;
+  teams[round.activeTeam].score += a.points;
+  saveTeamsLocal();
+  soundCorrect();
+  const allFound = round.answers.every((x) => x.found);
+  renderBoard();
+  renderTop();
+  writeGameState("playing");
+  if (allFound) {
+    busy = true;
+    setTimeout(() => { busy = false; endRound("clear"); }, 650);
+  }
+}
 $("board").addEventListener("click", (e) => {
   if (!e.target.closest) return;
   const btn = e.target.closest("[data-eye]");
   if (!btn) return;
   const idx = Number(btn.dataset.eye);
-  if (adminManual) manualAdminEye(idx); else revealBabak1Eye(idx);
+  if (adminManual) manualAdminEye(idx);
+  else if (selectedBabak === 3) revealBabak3Eye(idx);
+  else revealBabak1Eye(idx);
 });
 $("b1AddRowBtn").addEventListener("click", () => {
   const n = document.querySelectorAll("#babak1WrongRows .b1-wrong-row").length;
