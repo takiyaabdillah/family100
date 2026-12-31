@@ -87,8 +87,9 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   dinilai; khusus di Mode Admin semua jawaban tampil di papan
   operator seperti babak lain. Setelah dinilai, tampilan berhenti
   dan soal berikutnya hanya tampil setelah admin menekan
-  **LANJUT**. Papan skor selama final diganti head-to-head dua
-  finalis yang berubah live mengikuti +40/−40. Keadaan Babak 5
+  **LANJUT**. Papan skor samping selama final diganti head-to-head
+  dua finalis di posisi biasanya (kiri vs kanan) memakai skor total
+  akumulasi Babak 1–4 yang berubah live mengikuti +40/−40. Keadaan Babak 5
   (soal, pemenang buzzer, fase, hasil, skor) tersinkron penuh
   antarperangkat tiap 1 detik — buzzer, penilaian, dan LANJUT dari
   perangkat mana pun diikuti perangkat lain. Seri dilanjutkan
