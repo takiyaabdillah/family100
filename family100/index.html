@@ -331,9 +331,6 @@
   .fm-chip.ok{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .fm-chip.dup{background:#334155;color:#e2e8f0}
   .fm-chip.bad{background:#b91c1c;color:#fff;border-color:#fecaca}
-  body.display-mode .controls{display:none !important}
-  body.display-mode #adminBtn{display:none !important}
-  body.display-mode #menuMultiBtn,body.display-mode #adminModeBtn{display:none !important}
   .ans-row.admin-row{border-style:dashed}
   .ans-row.admin-row:not(.revealed){opacity:.85}
   /* Babak 2 — undian nomor soal per grup */
@@ -475,7 +472,6 @@
     <div class="menu-list">
       <button type="button" class="menu-btn m-red" id="menuMultiBtn"><span class="m-icon">▶</span>MULAI PERMAINAN</button>
       <button type="button" class="menu-btn m-purple" id="adminModeBtn"><span class="m-icon">👁</span><span id="adminModeLabel">MODE ADMIN: NONAKTIF</span></button>
-      <button type="button" class="menu-btn m-teal" id="displayModeBtn"><span class="m-icon">🖥</span><span id="displayModeLabel">MODE LAYAR: NONAKTIF</span></button>
     </div>
     <p id="startScoreNote" style="font-size:12px;color:rgba(255,255,255,.65)"></p>
   </div>
@@ -832,7 +828,7 @@ async function loadGameRemote() {
         teams.forEach((t) => { if (typeof srow.scores[t.id] === "number") t.score = srow.scores[t.id]; });
       }
       if (srow && srow.assignment) adoptRemoteB2Assignment(srow.assignment);
-      if (displayMode && srow) applyRemoteDisplay(srow);
+      if (srow && srow.updated_at) lastRemoteUpdate = srow.updated_at;
     } catch (e) { /* abaikan */ }
     if (Array.isArray(qs) && qs.length === 0) {
       await seedQuestionsFromBank();
@@ -862,7 +858,9 @@ function currentQuestionText() {
   return q ? q.q : "";
 }
 let gsChain = Promise.resolve();
+let applyingRemote = false;
 function writeGameState(phase) {
+  if (applyingRemote) return;
   const payload = {
     babak: selectedBabak,
     question_text: round ? currentQuestionText() : "",
@@ -876,36 +874,59 @@ function writeGameState(phase) {
     gsChain = gsChain.then(() => sbPatch("game_state", 1, payload).catch(() => {}));
   }
 }
-/* Mode Layar (proyektor): perangkat ini hanya membaca game_state —
-   soal, jawaban terbuka, dan skor mengikuti perangkat kontrol (HP admin). */
-function applyRemoteDisplay(row) {
+/* Sinkron tampilan utama: perangkat non-admin mempolling game_state dan
+   mengikuti soal/jawaban terbuka/skor dari perangkat kontrol (HP admin).
+   Awalnya papan tetap kotak-kotak; jawaban muncul saat admin membukanya. */
+let lastRemoteUpdate = "";
+function applyRemoteState(row) {
   if (!row) return;
-  document.body.classList.add("in-game");
-  $("levelPill").textContent = "Babak " + (row.babak || "-") + " · Family 100";
-  $("questionText").textContent = row.question_text || "Menunggu permainan dimulai…";
-  const rev = Array.isArray(row.revealed) ? row.revealed : [];
-  $("board").innerHTML = rev.length
-    ? rev.map((r) => `<div class="ans-row revealed"><span class="ans-text">${esc(r.text || "")}</span><span class="ans-points">${esc(r.points)}</span></div>`).join("")
-    : `<div class="ans-row"><span class="ans-text fm-hidden">Belum ada jawaban terbuka</span></div>`;
+  let scoresChanged = false;
   if (row.scores) {
-    teams.forEach((t) => { if (typeof row.scores[t.id] === "number") t.score = row.scores[t.id]; });
+    teams.forEach((t) => {
+      const v = row.scores[t.id];
+      if (typeof v === "number" && v !== t.score) { t.score = v; scoresChanged = true; }
+    });
   }
-  $("scorePill").textContent = rev.reduce((s, r) => s + (Number(r.points) || 0), 0);
-  $("strikesRow").hidden = true;
-  $("startScreen").hidden = true;
+  if (scoresChanged) saveTeamsLocal();
   renderSideScores();
+  if (fm || !round || !match || gameMode !== "teams") { if (scoresChanged) renderTop(); return; }
+  if (row.babak !== selectedBabak) return;
+  if (row.question_text && row.question_text !== round.qtxt) {
+    const pool = poolOf(selectedBabak);
+    const poolIdx = pool.findIndex((q) => q.q === row.question_text);
+    if (poolIdx >= 0) {
+      const queuePos = match.queue.indexOf(poolIdx);
+      if (queuePos >= 0 && queuePos !== match.pos) {
+        match.pos = queuePos;
+        applyingRemote = true;
+        try { startRound(); } finally { applyingRemote = false; }
+      }
+    }
+  }
+  if (!round || row.question_text !== round.qtxt) return;
+  const rev = Array.isArray(row.revealed) ? row.revealed : [];
+  let changed = false;
+  rev.forEach((r) => {
+    const a = round.answers.find((x) => !x.found && normalize(x.text) === normalize(r.text || ""));
+    if (a) { a.found = true; changed = true; }
+  });
+  if (changed) { renderBoard(); renderTop(); }
+  else if (scoresChanged) renderTop();
 }
-async function pollDisplayRemote() {
-  if (!displayMode || !sbConnected || document.hidden) return;
+async function pollRemoteGameState() {
+  if (!sbConnected || document.hidden || adminManual) return;
   try {
     const rows = await sbGet("game_state?select=*&id=eq.1");
-    if (Array.isArray(rows) && rows[0]) applyRemoteDisplay(rows[0]);
+    const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    if (!row || !row.updated_at || row.updated_at === lastRemoteUpdate) return;
+    lastRemoteUpdate = row.updated_at;
+    applyRemoteState(row);
   } catch (e) { /* abaikan */ }
 }
-let displayPollTimer = null;
-function startDisplayPolling() {
-  if (displayPollTimer) return;
-  displayPollTimer = setInterval(pollDisplayRemote, 3000);
+let remotePollTimer = null;
+function startRemotePolling() {
+  if (remotePollTimer) return;
+  remotePollTimer = setInterval(pollRemoteGameState, 3000);
 }
 
 /* Suara mini via WebAudio (ding benar, buzz salah, fanfare selesai) */
@@ -937,14 +958,6 @@ let adminManual = false; // Mode Admin: jawaban tampil semua di layar operator, 
 try { adminManual = localStorage.getItem("gensora-family100-admin-manual-v1") === "1"; } catch (e) { /* abaikan */ }
 function persistAdminManual() { try { localStorage.setItem("gensora-family100-admin-manual-v1", adminManual ? "1" : "0"); } catch (e) { /* abaikan */ } }
 function renderAdminModeBtn() { const l = $("adminModeLabel"); if (l) l.textContent = adminManual ? "MODE ADMIN: AKTIF (nilai manual)" : "MODE ADMIN: NONAKTIF"; }
-let displayMode = false; // Mode Layar (proyektor): cermin pasif dari game_state, tanpa kontrol lokal
-try { displayMode = new URLSearchParams(location.search).get("display") === "1" || localStorage.getItem("gensora-family100-display-v1") === "1"; } catch (e) { /* abaikan */ }
-function persistDisplayMode() { try { localStorage.setItem("gensora-family100-display-v1", displayMode ? "1" : "0"); } catch (e) { /* abaikan */ } }
-function renderDisplayBtn() {
-  const l = $("displayModeLabel");
-  if (l) l.textContent = displayMode ? "MODE LAYAR: AKTIF (proyektor)" : "MODE LAYAR: NONAKTIF";
-  document.body.classList.toggle("display-mode", displayMode);
-}
 let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
 let b2AssignmentAt = ""; // timestamp undian terakhir (untuk sinkron antar perangkat)
 const B2_ASSIGN_KEY = "gensora-family100-b2assign-v1";
@@ -1057,11 +1070,18 @@ function renderBuzzer() {
   grid.innerHTML = teams.map((t, i) => {
     const locked = round.lockedTeams.has(i);
     const active = round.activeTeam === i;
-    return `<button type="button" class="buzz-btn${active ? " active" : ""}" data-buzz="${i}" ${locked || round.activeTeam !== null ? "disabled" : ""}>${esc(t.name)}</button>`;
+    return `<button type="button" class="buzz-btn${active ? " active" : ""}" data-buzz="${i}" ${locked ? "disabled" : ""}>${esc(t.name)}</button>`;
   }).join("");
   grid.querySelectorAll("[data-buzz]").forEach((b) => b.addEventListener("click", () => {
-    if (!round || round.over || busy || round.activeTeam !== null) return;
-    round.activeTeam = Number(b.dataset.buzz);
+    // Tombol buzzer tetap terbuka selama soal berjalan agar operator bisa
+    // ganti grup di tengah soal bila grup aktif tidak bisa menjawab.
+    // Pindah grup tidak mengunci grup sebelumnya; yang tertutup hanya
+    // grup yang sudah terkunci karena jawaban salah.
+    if (!round || round.over || busy) return;
+    const tim = Number(b.dataset.buzz);
+    if (round.lockedTeams.has(tim)) return;
+    if (round.activeTeam !== tim) $("answerInput").value = "";
+    round.activeTeam = tim;
     $("answerInput").disabled = false;
     renderBuzzer();
     renderTop();
@@ -1943,20 +1963,6 @@ $("adminModeBtn").addEventListener("click", () => {
   renderBabakControls();
   renderTop();
 });
-$("displayModeBtn").addEventListener("click", () => {
-  displayMode = !displayMode;
-  persistDisplayMode();
-  renderDisplayBtn();
-  if (displayMode) {
-    pollDisplayRemote();
-  } else {
-    $("startScreen").hidden = false;
-    document.body.classList.remove("in-game");
-    renderBoard();
-    renderTop();
-  }
-});
-
 function showBigX() {
   const x = $("bigX");
   x.classList.remove("show");
@@ -2405,8 +2411,7 @@ window.__fam100 = {
 updateStartNote();
 renderBabakPills();
 renderAdminModeBtn();
-renderDisplayBtn();
-startDisplayPolling();
+startRemotePolling();
 renderTop();
 loadBankFallback();
 loadFastMoneyBank();
