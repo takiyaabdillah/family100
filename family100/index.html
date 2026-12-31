@@ -445,7 +445,7 @@
     </div>
     <div id="fmBox" hidden>
       <div id="fmTurn" class="fm-turn">—</div>
-      <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">5.0</span></div>
+      <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">10.0</span></div>
       <button type="button" class="eye-btn" id="fmAdminEyeBtn" style="width:auto;height:auto;border-radius:12px;padding:1.2vmin 4vmin;margin:0 auto 1.2vmin;font-size:2.6vmin;font-weight:900" hidden>👁 SAHKAN JAWABAN PESERTA</button>
       <button type="button" class="b1-add-btn" id="fmTimeoutBtn" style="margin-bottom:0">⏰ WAKTU HABIS — LEWATI SOAL</button>
     </div>
@@ -513,7 +513,7 @@
       <div class="admin-panel">
         <h3>Tim — Babak <span id="multiBabakLabel">1</span></h3>
         <div id="fmSetup" hidden>
-          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>2 perwakilan</b>. Setiap pemain menjawab <b>5 pertanyaan yang sama</b> (maks. 5 detik per soal). Jawaban sama dalam satu grup tidak dihitung dua kali. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup. Pemain kedua menjawab tanpa mendengar jawaban pemain pertama bila memungkinkan.</p>
+          <p class="fm-setup-note">Grand Final Fast Money: 2 grup dengan skor tertinggi, masing-masing mengirimkan <b>2 perwakilan</b>. Setiap pemain menjawab <b>5 pertanyaan yang sama</b> (maks. 10 detik per soal). Jawaban sama dalam satu grup tidak dihitung dua kali. <b>40 poin</b> per jawaban benar unik — target maksimal 200 per grup. Pemain kedua menjawab tanpa mendengar jawaban pemain pertama bila memungkinkan.</p>
           <div class="fm-set-pills" id="fmSetPills">
             <button type="button" class="bpill active" data-fmset="A">SET A · Utama</button>
             <button type="button" class="bpill" data-fmset="B">SET B · Cadangan</button>
@@ -1813,9 +1813,9 @@ $("showAnswersBtn").addEventListener("click", () => {
 /* ===== Babak 5 — Grand Final Fast Money =====
    2 grup skor tertinggi, masing-masing 2 perwakilan menjawab 5 soal yang sama.
    40 poin per jawaban benar unik per grup (jawaban sama tidak dihitung dua kali),
-   maks. 5 detik per soal. Seri → tie-breaker bergantian. */
+   maks. 10 detik per soal. Seri → tie-breaker bergantian. */
 const FM_POINTS = 40;
-const FM_TIME = 5;
+const FM_TIME = 10;
 let fmTimerId = null;
 function fmIsCorrect(guessNorm, accepts) {
   if (!guessNorm) return false;

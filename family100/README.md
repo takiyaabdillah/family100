@@ -79,7 +79,7 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   (bisa diganti di panel mulai), masing-masing 2 perwakilan × 5 soal
   yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
   Operator mengetik jawaban yang diucapkan pemain; 40 poin per
-  jawaban benar unik per grup (maks. 200), timer 5 detik per soal.
+  jawaban benar unik per grup (maks. 200), timer 10 detik per soal.
   Seri dilanjutkan tie-breaker bergantian. Set soal tersimpan di
   `bank-soal.json` kunci `"5"`.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
