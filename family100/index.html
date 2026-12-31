@@ -922,6 +922,7 @@ let lastRemoteUpdate = "";
    kontrol (soal, giliran, fase, hasil, sisa waktu) ke papan lokal. */
 function applyFmRemoteSnapshot(row, snap) {
   if (!fm || !snap) return;
+  const prevPhase = fm.phase || "ready";
   fm.mode = snap.mode || fm.mode;
   fm.qPos = snap.qPos || 0;
   fm.turnIdx = snap.turnIdx || 0;
@@ -961,6 +962,7 @@ function applyFmRemoteSnapshot(row, snap) {
     }
     if (txt) txt.textContent = remainSnap.toFixed(1);
   }
+  if (snap.phase === "judged" && prevPhase !== "judged" && (snap.result === "wrong" || snap.result === "timeout")) showBigX();
   $("fmTurn").textContent = fmTurnLabelText();
   fmRenderBoard();
   fmRenderControls();
@@ -1028,7 +1030,7 @@ function applyRemoteState(row) {
   }
 }
 async function pollRemoteGameState() {
-  if (!sbConnected || document.hidden || adminManual) return;
+  if (!sbConnected || document.hidden || (adminManual && !fm)) return; // Babak 5: admin ikut polling agar play/LANJUT dari layar utama diikuti juga
   try {
     const rows = await sbGet("game_state?select=*&id=eq.1");
     const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
@@ -1960,9 +1962,16 @@ function startFmTimer(startRemain) {
     remain = Math.round((remain - 0.1) * 10) / 10;
     if (remain <= 0) {
       draw();
-      if (fm && fm.syncedRemote) { // pengikut: jangan menilai sendiri, tunggu snapshot perangkat kontrol
+      if (fm && fm.syncedRemote) { // pengikut: timer habis di sini -> tandai gagal lokal + ✗ besar (snapshot operator menimpa bila berbeda)
         clearFmTimer();
         fm.phase = "judged";
+        fm.busy = true;
+        const turn = currentFmTurn();
+        const qNow = currentFmQuestion();
+        if (turn && fm.mode === "fm") fm.results[turn.team][fm.qPos] = "timeout";
+        else if (turn && qNow) fm.tbResults.push({ team: turn.team, result: "timeout", answer: qNow.main });
+        fm.lastResult = "timeout";
+        showBigX();
         fmRenderControls();
         fmRenderBoard();
         return;
