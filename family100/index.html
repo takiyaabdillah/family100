@@ -971,7 +971,7 @@ async function pollRemoteGameState() {
 let remotePollTimer = null;
 function startRemotePolling() {
   if (remotePollTimer) return;
-  remotePollTimer = setInterval(pollRemoteGameState, 3000);
+  remotePollTimer = setInterval(pollRemoteGameState, 1000); // tiap 1 detik: klik mata admin langsung muncul di layar utama
 }
 
 /* Suara mini via WebAudio (ding benar, buzz salah, fanfare selesai) */
