@@ -901,6 +901,8 @@ try { adminManual = localStorage.getItem("gensora-family100-admin-manual-v1") ==
 function persistAdminManual() { try { localStorage.setItem("gensora-family100-admin-manual-v1", adminManual ? "1" : "0"); } catch (e) { /* abaikan */ } }
 function renderAdminModeBtn() { const l = $("adminModeLabel"); if (l) l.textContent = adminManual ? "MODE ADMIN: AKTIF (nilai manual)" : "MODE ADMIN: NONAKTIF"; }
 let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
+const B2_ASSIGN_KEY = "gensora-family100-b2assign-v1";
+loadB2Assignment();
 let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
 
 function currentQuestion() { return (poolByBabak[progress.babak] || [])[progress.order[progress.idx]]; }
@@ -1020,10 +1022,20 @@ function renderBuzzer() {
     $("answerInput").focus();
   }));
 }
+function loadB2Assignment() {
+  try {
+    const p = JSON.parse(localStorage.getItem(B2_ASSIGN_KEY) || "null");
+    if (Array.isArray(p) && p.length === teams.length && p.every((v) => Number.isInteger(v) && v >= 0)) b2Assignment = p.slice();
+  } catch (e) { /* abaikan */ }
+}
+function persistB2Assignment() {
+  try { localStorage.setItem(B2_ASSIGN_KEY, JSON.stringify(b2Assignment)); } catch (e) { /* abaikan */ }
+}
 function shuffleB2Assignment() {
   const n = Math.max(1, poolOf(2).length);
   const perm = shuffle(Array.from({ length: n }, (_, i) => i));
   b2Assignment = teams.map((_, ti) => perm[ti % n]);
+  persistB2Assignment();
 }
 function ensureB2Assignment() {
   const n = poolOf(2).length;

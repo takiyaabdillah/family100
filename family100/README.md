@@ -19,8 +19,10 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   (cth. soal 100 poin, isi 24 → grup itu +76). Tanpa kotak isian
   jawaban, tanpa Hint.
 - **Babak 2 Adu Survei (bergiliran)**: di panel mulai tombol
-  **ACAK** membagikan nomor soal 1–10 ke tiap grup; permainan jalan
-  dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
+  **ACAK** membagikan nomor soal 1–10 ke tiap grup (hasil undian
+  tersimpan di perangkat — sama untuk Mode Admin/non-admin dan
+  setelah halaman dimuat ulang, berubah hanya saat ACAK ditekan
+  lagi); permainan jalan dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
   giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
   giliran selesai.
 - **Mode Admin (nilai manual)**: toggle di menu utama. Papan di layar
