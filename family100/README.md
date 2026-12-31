@@ -23,6 +23,14 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   dari Grup 1 sesuai nomornya. Operator mengetik tebakan grup yang
   giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
   giliran selesai.
+- **Mode Admin (nilai manual)**: toggle di menu utama. Papan di layar
+  operator menampilkan semua jawaban sejak awal; peserta menjawab
+  lisan, admin klik 👁 pada baris yang paling dekat maksud peserta →
+  jawaban itu muncul di projector dan poinnya masuk (Babak 3: pilih
+  tim buzzer dulu; Babak 1: klik mata menerbitkan jawaban satu per
+  satu lalu panel grup salah). Tombol **✗ Jawaban Salah** bila tidak
+  ada yang cocok. Mode biasa (ketikan + toleransi typo) tetap bisa
+  dipakai dengan toggle nonaktif.
 - **Jawaban ketikan toleran typo**: tukar huruf bersebelahan, huruf
   kurang/lebih, atau salah ketik kecil pada jawaban tetap diterima
   (jarak edit terbatas per panjang kata); kata yang memang berbeda

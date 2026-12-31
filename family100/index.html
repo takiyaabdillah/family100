@@ -331,6 +331,8 @@
   .fm-chip.ok{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .fm-chip.dup{background:#334155;color:#e2e8f0}
   .fm-chip.bad{background:#b91c1c;color:#fff;border-color:#fecaca}
+  .ans-row.admin-row{border-style:dashed}
+  .ans-row.admin-row:not(.revealed){opacity:.85}
   /* Babak 2 — undian nomor soal per grup */
   .b2-assign-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;max-height:54vmin;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,209,102,.75) rgba(255,255,255,.08)}
   .b2-assign-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(159,208,255,.35);border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px}
@@ -436,7 +438,12 @@
     <div id="fmBox" hidden>
       <div id="fmTurn" class="fm-turn">—</div>
       <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">5.0</span></div>
+      <button type="button" class="eye-btn" id="fmAdminEyeBtn" style="width:auto;height:auto;border-radius:12px;padding:1.2vmin 4vmin;margin:0 auto 1.2vmin;font-size:2.6vmin;font-weight:900" hidden>👁 SAHKAN JAWABAN PESERTA</button>
       <button type="button" class="b1-add-btn" id="fmTimeoutBtn" style="margin-bottom:0">⏰ WAKTU HABIS — LEWATI SOAL</button>
+    </div>
+    <div id="adminManualBox" hidden>
+      <p class="fm-setup-note" style="text-align:center;margin:0 0 8px">Mode Admin — klik 👁 pada jawaban yang paling dekat dengan ucapan peserta. Bila tidak ada yang cocok:</p>
+      <button type="button" class="b1-add-btn" id="adminWrongBtn" style="background:rgba(213,45,32,.35);border-color:rgba(255,180,171,.8);color:#fecaca;margin-bottom:0">✗ JAWABAN SALAH</button>
     </div>
     <div class="hint-row">
       <button type="button" class="hint-btn" id="hintBtn">💡 Hint <span id="hintCost">−10</span></button>
@@ -464,6 +471,7 @@
     </div>
     <div class="menu-list">
       <button type="button" class="menu-btn m-red" id="menuMultiBtn"><span class="m-icon">▶</span>MULAI PERMAINAN</button>
+      <button type="button" class="menu-btn m-purple" id="adminModeBtn"><span class="m-icon">👁</span><span id="adminModeLabel">MODE ADMIN: NONAKTIF</span></button>
     </div>
     <p id="startScoreNote" style="font-size:12px;color:rgba(255,255,255,.65)"></p>
   </div>
@@ -888,6 +896,10 @@ function soundFanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "trian
 let round = null; // {qIndex, answers:[{text,points,found,hints}], strikes, roundScore, over}
 let busy = false;
 let fm = null; // Babak 5 Fast Money state (null bila bukan Fast Money)
+let adminManual = false; // Mode Admin: jawaban tampil semua di layar operator, nilai manual via klik mata
+try { adminManual = localStorage.getItem("gensora-family100-admin-manual-v1") === "1"; } catch (e) { /* abaikan */ }
+function persistAdminManual() { try { localStorage.setItem("gensora-family100-admin-manual-v1", adminManual ? "1" : "0"); } catch (e) { /* abaikan */ } }
+function renderAdminModeBtn() { const l = $("adminModeLabel"); if (l) l.textContent = adminManual ? "MODE ADMIN: AKTIF (nilai manual)" : "MODE ADMIN: NONAKTIF"; }
 let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
 let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
 
@@ -897,6 +909,14 @@ function renderBoard() {
   const board = $("board");
   if (fm) { fmRenderBoard(); return; }
   if (!round) { board.innerHTML = ""; return; }
+  if (adminManual) {
+    board.innerHTML = round.answers.map((a, i) => {
+      const suffix = a.found
+        ? `<span class="fm-chip ok">✓</span>`
+        : `<button type="button" class="eye-btn" data-eye="${i}" aria-label="Sahkan jawaban ${i + 1}" title="Klik bila jawaban peserta cocok dengan ini">👁</button>`;
+      return `<div class="ans-row admin-row${a.found ? " revealed" : ""}"><span class="ans-text">${esc(a.text)}</span><span class="ans-points">${a.points}</span>${suffix}</div>`;
+    }).join("");
+  } else {
   const firstHidden = round.answers.findIndex((a) => !a.found);
   board.innerHTML = round.answers.map((a, i) => {
     if (a.found) {
@@ -916,6 +936,7 @@ function renderBoard() {
       : "";
     return `<div class="ans-row ${i === firstHidden ? "current" : ""}">${slots}${eye}</div>`;
   }).join("");
+  }
   if (board.scrollHeight > board.clientHeight) {
     const revealed = board.querySelectorAll(".ans-row.revealed");
     const target = revealed.length ? revealed[revealed.length - 1] : board.querySelector(".ans-row.current");
@@ -1027,10 +1048,11 @@ function renderBabakControls() {
   const b = selectedBabak;
   $("babak2Box").hidden = true; // Babak 2 kini bergiliran per grup memakai satu kotak isian
   $("buzzerBox").hidden = !(isTeams && b === 3);
-  $("answerForm").hidden = isTeams && b === 1;
-  document.querySelector(".hint-row").hidden = isTeams && (b === 1 || b === 2 || b === 5);
+  $("answerForm").hidden = (isTeams && b === 1) || adminManual;
+  document.querySelector(".hint-row").hidden = (isTeams && (b === 1 || b === 2 || b === 5)) || adminManual;
   $("babak1Box").hidden = !(isTeams && b === 1);
   $("fmBox").hidden = !(isTeams && b === 5 && fm);
+  $("adminManualBox").hidden = !(adminManual && !(isTeams && b === 1));
   if (isTeams && b === 1) {
     b1ResetWrongRows();
     $("b1ActionRow").classList.remove("has-wrong");
@@ -1430,9 +1452,11 @@ function revealBabak1Eye(i) {
   soundCorrect();
 }
 $("board").addEventListener("click", (e) => {
-  const btn = e.target.closest ? e.target.closest("[data-eye]") : null;
+  if (!e.target.closest) return;
+  const btn = e.target.closest("[data-eye]");
   if (!btn) return;
-  revealBabak1Eye(Number(btn.dataset.eye));
+  const idx = Number(btn.dataset.eye);
+  if (adminManual) manualAdminEye(idx); else revealBabak1Eye(idx);
 });
 $("b1AddRowBtn").addEventListener("click", () => {
   const n = document.querySelectorAll("#babak1WrongRows .b1-wrong-row").length;
@@ -1517,7 +1541,7 @@ function fmRenderBoard() {
   };
   board.innerHTML = fm.questions.map((q, i) => {
     const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
-    const mid = anyGood ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
+    const mid = (adminManual || anyGood) ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
     const cur = fm.mode === "fm" && i === fm.qPos ? " current" : "";
     return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
   }).join("");
@@ -1569,7 +1593,16 @@ function fmShowQuestion() {
   fmRenderBoard();
   renderTop();
   writeGameState("playing");
-  startFmTimer();
+  const fmEye = $("fmAdminEyeBtn");
+  if (fmEye) fmEye.hidden = !adminManual;
+  if (adminManual) {
+    clearFmTimer();
+    const bar = $("fmTimerBar"), txt = $("fmTimerText");
+    if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
+    if (txt) txt.textContent = "MANUAL";
+  } else {
+    startFmTimer();
+  }
   $("answerInput").focus();
 }
 function fmHandleAnswer(raw, timedOut) {
@@ -1711,6 +1744,101 @@ document.querySelectorAll("#fmSetPills .bpill").forEach((b) => {
   });
 });
 $("fmTimeoutBtn").addEventListener("click", () => { if (fm) fmHandleAnswer("", true); });
+
+/* ===== Mode Admin (nilai manual) =====
+   Papan di layar operator menampilkan semua jawaban sejak awal. Peserta
+   menjawab lisan; admin klik 👁 pada baris yang paling dekat maksudnya —
+   jawaban itu yang muncul di layar/projector (tersinkron via game_state)
+   dan poinnya masuk. Bila tidak ada yang cocok, admin klik ✗ Salah. */
+function manualAdminEye(i) {
+  if (gameMode === "teams" && selectedBabak === 1 && match) { revealBabak1Eye(i); return; }
+  confirmManualAnswer(i);
+}
+function confirmManualAnswer(i) {
+  if (!round || round.over || busy || !adminManual) return;
+  const a = round.answers[i];
+  if (!a || a.found) return;
+  const isTeams = gameMode === "teams" && match;
+  if (isTeams && selectedBabak === 3 && (round.activeTeam === null || round.activeTeam === undefined)) {
+    flashWarn("Pilih tim yang menekan buzzer dulu!");
+    return;
+  }
+  a.found = true;
+  a.hints = 0;
+  round.roundScore += a.points;
+  if (isTeams) {
+    teams[round.activeTeam].score += a.points;
+    saveTeamsLocal();
+  } else {
+    progress.score += a.points;
+    saveProgress();
+  }
+  soundCorrect();
+  const allFound = round.answers.every((x) => x.found);
+  renderBoard();
+  renderTop();
+  writeGameState("playing");
+  if (isTeams && selectedBabak === 3) {
+    busy = true;
+    setTimeout(() => { busy = false; endRound("clear"); }, 650);
+  } else if (allFound) {
+    busy = true;
+    setTimeout(() => { busy = false; endRound("clear"); }, 650);
+  } else if (isTeams && selectedBabak === 4) {
+    round.memberNo += 1;
+    renderTop();
+  }
+}
+function manualAdminWrong() {
+  if (!round || round.over || busy) return;
+  if (fm) { fmHandleAnswer("jawaban salah dari admin", false); return; }
+  round.strikes += 1;
+  soundWrong();
+  showBigX();
+  renderTop();
+  busy = true;
+  setTimeout(() => {
+    busy = false;
+    const isTeams = gameMode === "teams" && match;
+    if (isTeams && selectedBabak === 3) {
+      if (round.activeTeam !== null && round.activeTeam !== undefined) round.lockedTeams.add(round.activeTeam);
+      round.activeTeam = null;
+      renderBuzzer();
+      renderTop();
+      writeGameState("playing");
+      if (round.lockedTeams.size >= teams.length) endRound("strike");
+      return;
+    }
+    if (isTeams && selectedBabak === 4) {
+      if (round.strikes >= MAX_STRIKE) { endRound("strike"); return; }
+      round.memberNo += 1;
+      renderTop();
+      return;
+    }
+    if (round.strikes >= MAX_STRIKE) endRound("strike");
+  }, 650);
+}
+$("fmAdminEyeBtn").addEventListener("click", () => {
+  if (!fm || fm.busy) return;
+  const q = currentFmQuestion();
+  if (q) fmHandleAnswer(q.main, false);
+});
+$("adminWrongBtn").addEventListener("click", manualAdminWrong);
+$("adminModeBtn").addEventListener("click", () => {
+  adminManual = !adminManual;
+  persistAdminManual();
+  renderAdminModeBtn();
+  if (fm && adminManual) {
+    clearFmTimer();
+    const bar = $("fmTimerBar"), txt = $("fmTimerText");
+    if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
+    if (txt) txt.textContent = "MANUAL";
+    const b = $("fmAdminEyeBtn"); if (b) b.hidden = false;
+  }
+  renderBoard();
+  renderBabakControls();
+  renderTop();
+});
 
 function showBigX() {
   const x = $("bigX");
@@ -2157,6 +2285,7 @@ window.__fam100 = {
 
 updateStartNote();
 renderBabakPills();
+renderAdminModeBtn();
 renderTop();
 loadBankFallback();
 loadFastMoneyBank();
