@@ -827,6 +827,7 @@ async function loadGameRemote() {
       if (srow && srow.scores) {
         teams.forEach((t) => { if (typeof srow.scores[t.id] === "number") t.score = srow.scores[t.id]; });
       }
+      if (srow && srow.assignment) adoptRemoteB2Assignment(srow.assignment);
     } catch (e) { /* abaikan */ }
     if (Array.isArray(qs) && qs.length === 0) {
       await seedQuestionsFromBank();
@@ -901,6 +902,7 @@ try { adminManual = localStorage.getItem("gensora-family100-admin-manual-v1") ==
 function persistAdminManual() { try { localStorage.setItem("gensora-family100-admin-manual-v1", adminManual ? "1" : "0"); } catch (e) { /* abaikan */ } }
 function renderAdminModeBtn() { const l = $("adminModeLabel"); if (l) l.textContent = adminManual ? "MODE ADMIN: AKTIF (nilai manual)" : "MODE ADMIN: NONAKTIF"; }
 let b2Assignment = null; // Babak 2: nomor soal (indeks pool) per grup, hasil undian ACAK
+let b2AssignmentAt = ""; // timestamp undian terakhir (untuk sinkron antar perangkat)
 const B2_ASSIGN_KEY = "gensora-family100-b2assign-v1";
 loadB2Assignment();
 let fastMoneyData = { sets: { A: [], B: [], C: [] }, tiebreak: [] };
@@ -1025,17 +1027,49 @@ function renderBuzzer() {
 function loadB2Assignment() {
   try {
     const p = JSON.parse(localStorage.getItem(B2_ASSIGN_KEY) || "null");
-    if (Array.isArray(p) && p.length === teams.length && p.every((v) => Number.isInteger(v) && v >= 0)) b2Assignment = p.slice();
+    const ok = (arr) => Array.isArray(arr) && arr.length === teams.length && arr.every((v) => Number.isInteger(v) && v >= 0);
+    if (ok(p)) { b2Assignment = p.slice(); b2AssignmentAt = ""; }
+    else if (p && ok(p.nums)) { b2Assignment = p.nums.slice(); b2AssignmentAt = String(p.at || ""); }
   } catch (e) { /* abaikan */ }
 }
-function persistB2Assignment() {
-  try { localStorage.setItem(B2_ASSIGN_KEY, JSON.stringify(b2Assignment)); } catch (e) { /* abaikan */ }
+function persistB2Assignment(writeDb) {
+  try { localStorage.setItem(B2_ASSIGN_KEY, JSON.stringify({ nums: b2Assignment, at: b2AssignmentAt })); } catch (e) { /* abaikan */ }
+  if (writeDb && sbConnected && b2Assignment) {
+    sbPatch("game_state", 1, { assignment: { nums: b2Assignment, at: b2AssignmentAt } }).catch(() => {});
+  }
 }
 function shuffleB2Assignment() {
   const n = Math.max(1, poolOf(2).length);
   const perm = shuffle(Array.from({ length: n }, (_, i) => i));
   b2Assignment = teams.map((_, ti) => perm[ti % n]);
-  persistB2Assignment();
+  b2AssignmentAt = new Date().toISOString();
+  persistB2Assignment(true);
+}
+function adoptRemoteB2Assignment(remote) {
+  if (!remote || !Array.isArray(remote.nums)) return false;
+  const nums = remote.nums;
+  if (nums.length !== teams.length || nums.some((v) => !Number.isInteger(v) || v < 0)) return false;
+  const at = String(remote.at || "");
+  if (b2Assignment && !at) return false;
+  if (at && b2AssignmentAt && at <= b2AssignmentAt) return false;
+  b2Assignment = nums.slice();
+  b2AssignmentAt = at;
+  persistB2Assignment(false);
+  renderB2Assignment();
+  return true;
+}
+async function fetchB2AssignmentRemote() {
+  if (!sbConnected || document.hidden) return;
+  try {
+    const rows = await sbGet("game_state?select=assignment&id=eq.1");
+    const remote = Array.isArray(rows) && rows[0] ? rows[0].assignment : null;
+    if (adoptRemoteB2Assignment(remote)) renderB2Assignment();
+  } catch (e) { /* kolom assignment belum ada / offline: pakai salinan lokal */ }
+}
+let b2PollTimer = null;
+function startB2AssignPolling() {
+  if (b2PollTimer) return;
+  b2PollTimer = setInterval(fetchB2AssignmentRemote, 4000);
 }
 function ensureB2Assignment() {
   const n = poolOf(2).length;
@@ -1047,6 +1081,7 @@ function renderB2Assignment() {
   const wrap = $("b2AssignList");
   if (!wrap) return;
   wrap.innerHTML = teams.map((t, i) => `<div class="b2-assign-item"><span>${esc(t.name)}</span><b>Soal ${b2Assignment[i] + 1}</b></div>`).join("");
+  fetchB2AssignmentRemote();
 }
 $("b2AcakBtn").addEventListener("click", () => { shuffleB2Assignment(); renderB2Assignment(); soundCorrect(); });
 
@@ -2301,6 +2336,7 @@ renderAdminModeBtn();
 renderTop();
 loadBankFallback();
 loadFastMoneyBank();
+startB2AssignPolling();
 loadGameRemote();
 </script>
 </body>
