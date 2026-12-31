@@ -673,7 +673,18 @@ function loadTeamsLocal() {
 }
 let teams = loadTeamsLocal();
 function saveTeamsLocal() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify({ teams: teams })); } catch (e) { /* abaikan */ } renderSideScores(); }
-function teamsScoresMap() { const m = {}; teams.forEach((t) => { m[t.id] = t.score || 0; }); return m; }
+function teamsScoresMap() {
+  const m = {};
+  teams.forEach((t) => { m[t.id] = t.score || 0; });
+  // Metadata ronde untuk sinkron strike/tim aktif ke layar utama non-admin.
+  m["__meta"] = {
+    strikes: round ? round.strikes : 0,
+    activeTeam: round ? round.activeTeam : null,
+    memberNo: round ? round.memberNo : 1,
+    locked: round && round.lockedTeams ? [...round.lockedTeams] : []
+  };
+  return m;
+}
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -912,6 +923,23 @@ function applyRemoteState(row) {
   });
   if (changed) { renderBoard(); renderTop(); }
   else if (scoresChanged) renderTop();
+  const meta = row.scores && row.scores["__meta"];
+  if (meta) {
+    const prevStrikes = round.strikes;
+    let metaChanged = false;
+    if (typeof meta.strikes === "number" && meta.strikes !== round.strikes) { round.strikes = meta.strikes; metaChanged = true; }
+    if ("activeTeam" in meta && meta.activeTeam !== round.activeTeam) { round.activeTeam = meta.activeTeam; metaChanged = true; }
+    if (typeof meta.memberNo === "number" && meta.memberNo !== round.memberNo) { round.memberNo = meta.memberNo; metaChanged = true; }
+    if (Array.isArray(meta.locked)) {
+      const lockedSet = new Set(meta.locked);
+      if (lockedSet.size !== round.lockedTeams.size || [...lockedSet].some((x) => !round.lockedTeams.has(x))) { round.lockedTeams = lockedSet; metaChanged = true; }
+    }
+    if (metaChanged) {
+      if (round.strikes > prevStrikes) showBigX();
+      renderTop();
+      if (selectedBabak === 3) renderBuzzer();
+    }
+  }
 }
 async function pollRemoteGameState() {
   if (!sbConnected || document.hidden || adminManual) return;
@@ -1920,6 +1948,7 @@ function manualAdminWrong() {
   soundWrong();
   showBigX();
   renderTop();
+  writeGameState("playing");
   busy = true;
   setTimeout(() => {
     busy = false;
@@ -2034,6 +2063,7 @@ $("answerForm").addEventListener("submit", (e) => {
     form.classList.add("shake");
     busy = true;
     renderTop();
+    writeGameState("playing");
     setTimeout(() => {
       busy = false;
       if (isTeams && selectedBabak === 3) {
