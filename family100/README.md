@@ -27,6 +27,23 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   sesuai nomornya. Operator mengetik tebakan grup yang
   giliran — cocok = poin jawaban itu untuk grupnya, 3 salah =
   giliran selesai.
+- **Babak 3 Buzzer (semua jawaban dalam satu soal)**: tim tercepat
+  menekan buzzer mengendalikan papan soal itu. Tombol buzzer tetap
+  terbuka selama soal berjalan (tidak ditutup saat satu grup aktif),
+  jadi operator bisa mengetuk grup lain kapan saja untuk pindah
+  giliran bila grup aktif tidak bisa menjawab — pindah grup tidak
+  mengunci grup sebelumnya. Klik 2x baris grup pada panel **SKOR
+  GRUP** samping membuka kotak isian poin manual tepat di samping
+  baris itu — operator mengetik angka (mis. `20`) lalu Enter, poin
+  langsung bertambah ke grup itu (Esc batal; berlaku juga untuk grup
+  yang terkunci; klik 2x tombol grup di buzzer membuka kotak yang
+  sama). Satu jawaban benar
+  membuka jawaban itu saja dan tim yang sama lanjut menjawab sisa
+  jawaban — soal baru selesai (dan boleh lanjut ke soal berikutnya)
+  setelah **semua jawaban terbuka**, atau semua tim terkunci karena
+  jawaban salah (tim yang salah terkunci untuk soal itu; tim lain
+  berebut buzzer lagi). Berlaku sama di Mode Admin: klik 👁 tidak
+  lagi menutup soal pada jawaban pertama.
 - **Mode Admin (nilai manual)**: toggle di menu utama. Papan di layar
   operator menampilkan semua jawaban sejak awal; peserta menjawab
   lisan, admin klik 👁 pada baris yang paling dekat maksud peserta →

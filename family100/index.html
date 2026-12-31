@@ -365,6 +365,12 @@
   .buzz-btn{min-height:8.5vmin;border-radius:1.8vmin;background:linear-gradient(180deg,#e5484d,#b91c1c);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:2.2vmin;font-weight:900;padding:1vmin .5vmin;line-height:1.15}
   .buzz-btn.active{background:linear-gradient(180deg,#ffe066,#ffb703);color:#5a3b00;border-color:#fff3bf}
   .buzz-btn:disabled{opacity:.3;cursor:default}
+  .buzz-btn.locked{opacity:.3;cursor:default}
+  .side-add-pop{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;background:rgba(4,20,60,.95);border:1.5px solid rgba(255,209,102,.8);border-radius:12px;padding:10px 12px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .side-add-pop[hidden]{display:none}
+  .side-add-label{font-weight:900;color:#ffe066;font-size:15px;white-space:nowrap}
+  .side-add-input{width:92px;border-radius:8px;border:1.5px solid rgba(255,209,102,.7);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:900;text-align:center;padding:7px 6px;font-variant-numeric:tabular-nums}
+  .side-row{cursor:pointer}
   .b2-row{display:flex;align-items:center;gap:2vmin;margin-bottom:1.4vmin}
   .b2-row label{flex:0 0 30%;font-size:2.5vmin;font-weight:800;color:#bfe0ff;text-align:right}
   .b2-row .a-field{margin-bottom:0;flex:1}
@@ -588,6 +594,12 @@
 
 <aside class="side-scores side-left" aria-label="Skor peringkat 1 sampai 5"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresLeft"></div></aside>
 <aside class="side-scores side-right" aria-label="Skor peringkat 6 sampai 10"><h3>SKOR GRUP</h3><div class="side-list" id="sideScoresRight"></div></aside>
+
+<!-- Tambah poin manual Babak 3: muncul di samping baris grup pada panel SKOR GRUP saat baris itu diklik 2x -->
+<div class="side-add-pop" id="sideAddPop" hidden>
+  <span class="side-add-label" id="sideAddLabel"></span>
+  <input class="side-add-input" id="sideAddInput" type="number" inputmode="numeric" step="1" aria-label="Tambah poin manual" />
+</div>
 
 <script src="supabase-config.js"></script>
 <script>
@@ -1048,7 +1060,7 @@ function renderSideScores() {
     const cls = ["side-row"];
     if (i === activeTeam) cls.push("active");
     if (rankOf[i] === 1) cls.push("leader");
-    return `<div class="${cls.join(" ")}"><span class="side-rank">${rankOf[i]}</span><span class="side-name">${esc(t.name)}</span><span class="side-score">${t.score || 0}</span></div>`;
+    return `<div class="${cls.join(" ")}" data-team="${i}"><span class="side-rank">${rankOf[i]}</span><span class="side-name">${esc(t.name)}</span><span class="side-score">${t.score || 0}</span></div>`;
   };
   // Urut tertinggi → terendah: kiri = peringkat 1–5, kanan = peringkat 6–10.
   left.innerHTML = ranked.slice(0, 5).map((r) => row(r.t, r.i)).join("");
@@ -1098,24 +1110,134 @@ function renderBuzzer() {
   grid.innerHTML = teams.map((t, i) => {
     const locked = round.lockedTeams.has(i);
     const active = round.activeTeam === i;
-    return `<button type="button" class="buzz-btn${active ? " active" : ""}" data-buzz="${i}" ${locked ? "disabled" : ""}>${esc(t.name)}</button>`;
+    // Grup terkunci hanya ditandai visual (kelas locked), tidak disabled —
+    // agar tetap bisa diklik 2x untuk tambah poin manual (lihat di bawah).
+    return `<button type="button" class="buzz-btn${active ? " active" : ""}${locked ? " locked" : ""}" data-buzz="${i}">${esc(t.name)}</button>`;
   }).join("");
-  grid.querySelectorAll("[data-buzz]").forEach((b) => b.addEventListener("click", () => {
-    // Tombol buzzer tetap terbuka selama soal berjalan agar operator bisa
-    // ganti grup di tengah soal bila grup aktif tidak bisa menjawab.
-    // Pindah grup tidak mengunci grup sebelumnya; yang tertutup hanya
-    // grup yang sudah terkunci karena jawaban salah.
-    if (!round || round.over || busy) return;
-    const tim = Number(b.dataset.buzz);
-    if (round.lockedTeams.has(tim)) return;
-    if (round.activeTeam !== tim) $("answerInput").value = "";
-    round.activeTeam = tim;
-    $("answerInput").disabled = false;
-    renderBuzzer();
-    renderTop();
-    $("answerInput").focus();
-  }));
+  grid.querySelectorAll("[data-buzz]").forEach((b) => {
+    b.addEventListener("click", () => {
+      // Tombol buzzer tetap terbuka selama soal berjalan agar operator bisa
+      // ganti grup di tengah soal bila grup aktif tidak bisa menjawab.
+      // Pindah grup tidak mengunci grup sebelumnya; yang tertutup hanya
+      // grup yang sudah terkunci karena jawaban salah.
+      if (!round || round.over || busy) return;
+      const tim = Number(b.dataset.buzz);
+      if (round.lockedTeams.has(tim)) return;
+      if (round.activeTeam !== tim) { $("answerInput").value = ""; hideManualAddPoints(); }
+      round.activeTeam = tim;
+      $("answerInput").disabled = false;
+      renderBuzzer();
+      renderTop();
+      $("answerInput").focus();
+    });
+    // Klik 2x tombol grup di buzzer juga membuka kotak tambah poin yang
+    // sama (jalur cadangan; jalur utama = klik 2x baris grup di panel
+    // SKOR GRUP samping, lihat openManualAddPoints di bawah).
+    b.addEventListener("dblclick", () => openManualAddPoints(Number(b.dataset.buzz), b, "below"));
+  });
 }
+let manualAddTarget = null; // indeks tim tujuan tambah poin manual (klik 2x baris grup di panel SKOR GRUP)
+function openManualAddPoints(tim, anchorEl, placement) {
+  if (!teams[tim] || !anchorEl) return;
+  manualAddTarget = tim;
+  const pop = $("sideAddPop"), inp = $("sideAddInput");
+  $("sideAddLabel").textContent = teams[tim].name + ":";
+  inp.value = "";
+  pop.hidden = false;
+  const r = anchorEl.getBoundingClientRect();
+  const pw = pop.offsetWidth || 200, ph = pop.offsetHeight || 54;
+  let left, top;
+  if (placement === "left") { left = r.left - pw - 10; top = r.top; }
+  else if (placement === "right") { left = r.right + 10; top = r.top; }
+  else { left = r.left + r.width / 2 - pw / 2; top = r.bottom + 8; } // below: tombol buzzer
+  left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+  top = Math.max(8, Math.min(top, window.innerHeight - ph - 8));
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+  inp.focus();
+}
+function hideManualAddPoints() {
+  manualAddTarget = null;
+  const pop = $("sideAddPop");
+  if (pop) pop.hidden = true;
+}
+/* Deteksi klik 2x manual berdasar waktu per grup. Event dblclick bawaan
+   browser tidak bisa diandalkan di sini: baris panel skor dan tombol
+   buzzer digambar ulang di antara klik pertama dan kedua (renderTop /
+   polling), sehingga dblclick mendarat di wadahnya, bukan barisnya.
+   Pasangan klik cepat pada grup yang sama (elemen boleh berganti) tetap
+   terdeteksi — dan double-tap di layar sentuh ikut tertangani. */
+const manualTapTimes = new Map(); // kunci per sumber+grup -> waktu klik pertama
+function manualTap(keyStr, tim, anchorEl, placement) {
+  const now = Date.now();
+  const prev = manualTapTimes.get(keyStr);
+  manualTapTimes.set(keyStr, now);
+  if (!prev || now - prev > 500) return false;
+  manualTapTimes.delete(keyStr);
+  openManualAddPoints(tim, anchorEl, placement);
+  return true;
+}
+function applyManualAddPoints() {
+  if (manualAddTarget === null || !teams[manualAddTarget]) return;
+  const amt = parseInt($("sideAddInput").value, 10);
+  if (isNaN(amt) || amt === 0) {
+    flashWarn("Isi angka poinnya dulu — Enter untuk menambah, Esc untuk batal");
+    $("sideAddInput").focus();
+    return;
+  }
+  teams[manualAddTarget].score = Math.max(0, (teams[manualAddTarget].score || 0) + amt);
+  saveTeamsLocal();
+  hideManualAddPoints();
+  renderTop();
+  writeGameState("playing");
+  if (amt > 0) soundCorrect();
+  $("answerInput").focus();
+}
+$("sideAddInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); applyManualAddPoints(); }
+  else if (e.key === "Escape") { hideManualAddPoints(); $("answerInput").focus(); }
+});
+/* Klik 2x baris grup pada panel SKOR GRUP samping (Babak 3): kotak tambah
+   poin muncul tepat di samping baris yang diklik — panel kiri ke kanan
+   (arah panggung), panel kanan ke kiri. Listener didelegasikan ke wadah
+   panel agar tetap jalan walau isi baris digambar ulang tiap render. */
+["sideScoresLeft", "sideScoresRight"].forEach((id) => {
+  const panel = $(id);
+  if (!panel) return;
+  const placement = id === "sideScoresLeft" ? "right" : "left";
+  // Jalur utama: pasangan klik cepat pada baris grup yang sama.
+  panel.addEventListener("click", (e) => {
+    if (selectedBabak !== 3) return;
+    const row = e.target.closest ? e.target.closest("[data-team]") : null;
+    if (!row) return;
+    manualTap("side" + row.dataset.team, Number(row.dataset.team), row, placement);
+  });
+  panel.addEventListener("dblclick", (e) => {
+    if (selectedBabak !== 3) return;
+    const row = e.target.closest ? e.target.closest("[data-team]") : null;
+    if (!row) return;
+    openManualAddPoints(Number(row.dataset.team), row, placement);
+  });
+});
+/* Jalur cadangan: pasangan klik cepat pada tombol grup di grid buzzer
+   (delegasi di wadah grid — tombol di-render ulang tiap klik). */
+const buzzerGridEl = $("buzzerGrid");
+if (buzzerGridEl) {
+  buzzerGridEl.addEventListener("click", (e) => {
+    const b = e.target.closest ? e.target.closest("[data-buzz]") : null;
+    if (!b) return;
+    manualTap("buzz" + b.dataset.buzz, Number(b.dataset.buzz), b, "below");
+  });
+}
+/* Klik di luar kotak saat terbuka menutupnya tanpa menambah poin;
+   klik pada baris skor dikecualikan karena dblclick di sana yang menangani. */
+document.addEventListener("click", (e) => {
+  const pop = $("sideAddPop");
+  if (!pop || pop.hidden) return;
+  if (pop.contains(e.target)) return;
+  if (e.target.closest && (e.target.closest("[data-team]") || e.target.closest("[data-buzz]"))) return;
+  hideManualAddPoints();
+});
 function loadB2Assignment() {
   try {
     const p = JSON.parse(localStorage.getItem(B2_ASSIGN_KEY) || "null");
@@ -1312,6 +1434,7 @@ function startRound() {
   $("answerInput").value = "";
   $("warnMsg").hidden = true;
   $("endScreen").hidden = true;
+  hideManualAddPoints();
   renderBoard();
   renderTop();
   renderBabakControls();
