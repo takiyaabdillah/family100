@@ -1949,8 +1949,8 @@ function fmRenderControls() {
     b.classList.toggle("active", fm.buzzTeam === fm.finalists[k] && ph !== "ready");
   });
   const benar = $("fmBenarBtn"), salah = $("fmSalahBtn"), next = $("fmNextBtn");
-  if (benar) benar.hidden = ph !== "buzzed";
-  if (salah) salah.hidden = ph !== "buzzed";
+  if (benar) benar.hidden = ph !== "buzzed" || !adminManual; // tombol nilai hanya di perangkat admin (Mode Admin); layar utama menerima efeknya via polling
+  if (salah) salah.hidden = ph !== "buzzed" || !adminManual;
   if (next) next.hidden = ph !== "judged";
 }
 function fmTurnLabelText() {

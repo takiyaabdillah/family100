@@ -81,8 +81,11 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   keduanya di tiap soal. Alurnya duel rebutan tanpa timer (seperti
   Babak 3): admin mengetuk tombol buzzer grup yang tercepat
   menekan, perwakilannya menjawab lisan, lalu admin menilai dari
-  panel kontrol — **✓ BENAR** (✓ besar, jawaban muncul, +40 poin)
-  atau **✗ SALAH** (✗ besar, jawaban tetap muncul, −40 poin).
+  panel kontrol perangkat admin (Mode Admin) — **✓ BENAR**
+  (✓ besar, jawaban muncul, +40 poin) atau **✗ SALAH** (✗ besar,
+  jawaban tetap muncul, −40 poin); tombol-tombol ini hanya tampil
+  di perangkat admin, layar utama menerima efeknya lewat
+  sinkronisasi polling.
   Jawaban utama tetap tertutup di papan operator/proyektor sampai
   dinilai; khusus di Mode Admin semua jawaban tampil di papan
   operator seperti babak lain. Setelah dinilai, tampilan berhenti
