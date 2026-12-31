@@ -83,8 +83,10 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
   **▶ MULAI TIMER** (10 detik berjalan); peserta menjawab lisan,
   admin memilihkannya — klik 👁 pada baris soal di papan operator
   untuk benar (jawaban utama tetap tertutup di papan operator
-  sampai admin menyalakan mata itu), atau
-  tombol **✗ SALAH** bila tidak cocok; waktu habis juga dinilai.
+  sampai admin menyalakan mata itu; khusus di Mode Admin semua
+  jawaban tampil di papan operator seperti babak lain), atau
+  tombol **✗ SALAH** bila tidak cocok; waktu habis dinilai dengan
+  tanda ✗ besar muncul (tanpa hitungan strike).
   Setelah dinilai, tampilan berhenti dan soal berikutnya hanya
   tampil setelah admin menekan **LANJUT** (timer tidak pernah
   jalan/berputar sendiri). 40 poin per jawaban benar unik per

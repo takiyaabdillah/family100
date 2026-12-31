@@ -1859,13 +1859,14 @@ function fmRenderBoard() {
   };
   /* Jawaban utama TETAP TERTUTUP di papan operator (dan proyektor)
      sampai admin menyalakan mata: klik mata = sahkan jawaban peserta,
-     barulah jawaban itu terbuka + poin masuk. Mata pada baris soal
-     berjalan aktif hanya saat timer sedang berjalan. */
+     barulah jawaban itu terbuka + poin masuk. Pengecualian: di Mode
+     Admin semua jawaban tampil di papan operator seperti babak lain.
+     Mata pada baris soal berjalan aktif hanya saat timer berjalan. */
   const turnNow = currentFmTurn();
   board.innerHTML = fm.questions.map((q, i) => {
     const isCurrent = fm.mode === "fm" && i === fm.qPos;
     const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
-    const mid = anyGood ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
+    const mid = (adminManual || anyGood) ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`; // Mode Admin: semua jawaban tampil seperti babak lain
     const eye = isCurrent && turnNow && !fm.results[turnNow.team][i]
       ? `<button type="button" class="eye-btn" data-fm-eye="1" ${fm.phase === "running" ? "" : "disabled"} aria-label="Sahkan jawaban soal ${i + 1}" title="Klik bila jawaban peserta cocok dengan ini">👁</button>`
       : "";
@@ -1956,6 +1957,8 @@ function fmHandleAnswer(raw, timedOut) {
   let result;
   if (timedOut) {
     result = "timeout";
+    showBigX(); // waktu habis tanpa jawaban benar: tanda ✗ besar muncul (tanpa hitungan strike)
+    soundWrong();
   } else if (raw !== "__salah_dari_admin__" && fmIsCorrect(g, q.a)) {
     if (fm.mode === "fm" && fm.counted[turn.team].has(fm.qPos)) {
       result = "dup";
