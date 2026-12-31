@@ -78,9 +78,17 @@ Perbedaan mekanik dari aslinya (sesuai permintaan):
 - **Babak 5 Grand Final — Fast Money**: 2 grup skor tertinggi
   (bisa diganti di panel mulai), masing-masing 2 perwakilan × 5 soal
   yang sama dari Set A (utama), B (cadangan), atau C (Gen Z).
-  Operator mengetik jawaban yang diucapkan pemain; 40 poin per
-  jawaban benar unik per grup (maks. 200), timer 10 detik per soal.
-  Seri dilanjutkan tie-breaker bergantian. Set soal tersimpan di
+  Alurnya selalu dimainkan admin (bukan ketikan): soal tampil
+  dengan timer diam, admin membacakan soal lalu menekan
+  **▶ MULAI TIMER** (10 detik berjalan); peserta menjawab lisan,
+  admin memilihkannya — klik 👁 pada baris soal di papan operator
+  (jawaban utama terlihat di papan operator) untuk benar, atau
+  tombol **✗ SALAH** bila tidak cocok; waktu habis juga dinilai.
+  Setelah dinilai, tampilan berhenti dan soal berikutnya hanya
+  tampil setelah admin menekan **LANJUT** (timer tidak pernah
+  jalan/berputar sendiri). 40 poin per jawaban benar unik per
+  grup (maks. 200). Seri dilanjutkan tie-breaker bergantian
+  dengan alur yang sama. Set soal tersimpan di
   `bank-soal.json` kunci `"5"`.
 - Tampilan **fullscreen di HP**; di layar lebar (laptop/desktop)
   kotaknya dibatasi lebarnya (persegi, maks 760px) agar tidak

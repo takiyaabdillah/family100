@@ -446,8 +446,11 @@
     <div id="fmBox" hidden>
       <div id="fmTurn" class="fm-turn">—</div>
       <div class="fm-timer-row"><div class="fm-timer-track"><div id="fmTimerBar"></div></div><span id="fmTimerText">10.0</span></div>
+      <button type="button" class="b1-add-btn" id="fmPlayBtn" style="margin-bottom:1.2vmin" hidden>▶ MULAI TIMER 10 DETIK</button>
       <button type="button" class="eye-btn" id="fmAdminEyeBtn" style="width:auto;height:auto;border-radius:12px;padding:1.2vmin 4vmin;margin:0 auto 1.2vmin;font-size:2.6vmin;font-weight:900" hidden>👁 SAHKAN JAWABAN PESERTA</button>
-      <button type="button" class="b1-add-btn" id="fmTimeoutBtn" style="margin-bottom:0">⏰ WAKTU HABIS — LEWATI SOAL</button>
+      <button type="button" class="b1-add-btn" id="fmWrongBtn" style="margin-bottom:1.2vmin;background:rgba(213,45,32,.35);border-color:rgba(255,180,171,.8);color:#fecaca" hidden>✗ SALAH</button>
+      <button type="button" class="b1-add-btn" id="fmTimeoutBtn" style="margin-bottom:1.2vmin" hidden>⏰ WAKTU HABIS — LEWATI SOAL</button>
+      <button type="button" class="b1-add-btn" id="fmNextBtn" style="margin-bottom:0" hidden>LANJUT ▶</button>
     </div>
     <div id="adminManualBox" hidden>
       <p class="fm-setup-note" style="text-align:center;margin:0 0 8px">Mode Admin — klik 👁 pada jawaban yang paling dekat dengan ucapan peserta. Bila tidak ada yang cocok:</p>
@@ -1331,11 +1334,11 @@ function renderBabakControls() {
   const b = selectedBabak;
   $("babak2Box").hidden = true; // Babak 2 kini bergiliran per grup memakai satu kotak isian
   $("buzzerBox").hidden = !(isTeams && b === 3);
-  $("answerForm").hidden = (isTeams && b === 1) || adminManual;
+  $("answerForm").hidden = (isTeams && b === 1) || (isTeams && b === 5) || adminManual; // Babak 5: jawaban dipilih admin, bukan diketik
   document.querySelector(".hint-row").hidden = (isTeams && (b === 1 || b === 2 || b === 4 || b === 5)) || adminManual;
   $("babak1Box").hidden = !(isTeams && b === 1);
   $("fmBox").hidden = !(isTeams && b === 5 && fm);
-  $("adminManualBox").hidden = !(adminManual && !(isTeams && b === 1));
+  $("adminManualBox").hidden = !(adminManual && !(isTeams && b === 1) && !(isTeams && b === 5)); // Babak 5 punya kontrol admin sendiri di fmBox
   if (isTeams && b === 1) {
     b1ResetWrongRows();
     $("b1ActionRow").classList.remove("has-wrong");
@@ -1764,6 +1767,8 @@ function revealBabak3Eye(i) {
 }
 $("board").addEventListener("click", (e) => {
   if (!e.target.closest) return;
+  const fmEyeBtn = e.target.closest("[data-fm-eye]");
+  if (fmEyeBtn) { fmAdminConfirm(); return; }
   const btn = e.target.closest("[data-eye]");
   if (!btn) return;
   const idx = Number(btn.dataset.eye);
@@ -1852,11 +1857,18 @@ function fmRenderBoard() {
     if (res === "wrong") return `<span class="fm-chip bad">${esc(name)} ✗</span>`;
     return `<span class="fm-chip bad">${esc(name)} ⏰</span>`;
   };
+  /* Jawaban utama selalu terlihat di papan OPERATOR (Babak 5 selalu
+     dipilih admin); di proyektor sinkron game_state hanya membuka
+     jawaban yang sudah disahkan. Mata pada baris soal berjalan:
+     aktif hanya saat timer sedang berjalan. */
+  const turnNow = currentFmTurn();
   board.innerHTML = fm.questions.map((q, i) => {
-    const anyGood = ["correct", "dup"].some((k) => fm.results[fm.finalists[0]][i] === k || fm.results[fm.finalists[1]][i] === k);
-    const mid = (adminManual || anyGood) ? esc(q.main) : `<span class="fm-hidden">Jawaban tersembunyi</span>`;
-    const cur = fm.mode === "fm" && i === fm.qPos ? " current" : "";
-    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${mid}</span>${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
+    const isCurrent = fm.mode === "fm" && i === fm.qPos;
+    const eye = isCurrent && turnNow && !fm.results[turnNow.team][i]
+      ? `<button type="button" class="eye-btn" data-fm-eye="1" ${fm.phase === "running" ? "" : "disabled"} aria-label="Sahkan jawaban soal ${i + 1}" title="Klik bila jawaban peserta cocok dengan ini">👁</button>`
+      : "";
+    const cur = isCurrent ? " current" : "";
+    return `<div class="ans-row fm-row${cur}"><span class="slot">${i + 1}</span><span class="ans-text fm-ans">${esc(q.main)}</span>${eye}${chip(fm.finalists[0], i)}${chip(fm.finalists[1], i)}</div>`;
   }).join("");
 }
 function clearFmTimer() {
@@ -1877,11 +1889,26 @@ function startFmTimer() {
     draw();
   }, 100);
 }
+/* Kontrol alur per soal Babak 5 (selalu admin yang memainkan):
+   ready = soal tampil, timer diam menunggu ▶; running = timer jalan,
+   admin boleh klik mata/✗/waktu habis; judged = sudah dinilai,
+   hanya tombol LANJUT yang tampil. */
+function fmRenderControls() {
+  if (!fm) return;
+  const ph = fm.phase || "ready";
+  const play = $("fmPlayBtn"), wrong = $("fmWrongBtn"), tout = $("fmTimeoutBtn"), next = $("fmNextBtn"), eye = $("fmAdminEyeBtn");
+  if (play) play.hidden = ph !== "ready";
+  if (wrong) wrong.hidden = ph !== "running";
+  if (tout) tout.hidden = ph !== "running";
+  if (next) next.hidden = ph !== "judged";
+  if (eye) eye.hidden = !(ph === "running" && fm.mode === "tb"); // mode fm: mata ada di baris papan
+}
 function fmShowQuestion() {
   const turn = currentFmTurn();
   const q = currentFmQuestion();
   if (!turn || !q) return;
   fm.busy = false;
+  fm.phase = "ready";
   if (match) match.pos = fm.mode === "tb" ? fm.tbPos : fm.qPos;
   round = {
     qIndex: fm.mode === "tb" ? fm.tbPos : fm.qPos,
@@ -1906,22 +1933,20 @@ function fmShowQuestion() {
   fmRenderBoard();
   renderTop();
   writeGameState("playing");
-  const fmEye = $("fmAdminEyeBtn");
-  if (fmEye) fmEye.hidden = !adminManual;
-  if (adminManual) {
-    clearFmTimer();
-    const bar = $("fmTimerBar"), txt = $("fmTimerText");
-    if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
-    if (txt) txt.textContent = "MANUAL";
-  } else {
-    startFmTimer();
-  }
-  $("answerInput").focus();
+  // Timer TIDAK jalan sendiri: admin membacakan soal dulu, waktu 10 detik
+  // dimulai dari tombol ▶ MULAI TIMER. Soal berikutnya juga menunggu
+  // di-play lagi — tidak pernah loop otomatis.
+  clearFmTimer();
+  const bar = $("fmTimerBar"), txt = $("fmTimerText");
+  if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
+  if (txt) txt.textContent = FM_TIME.toFixed(1);
+  fmRenderControls();
 }
 function fmHandleAnswer(raw, timedOut) {
-  if (!fm || fm.busy || !round || round.over) return;
+  if (!fm || fm.busy || !round || round.over || fm.phase !== "running") return;
   if (timedOut !== true && !String(raw || "").trim()) return;
   fm.busy = true;
+  fm.phase = "judged";
   clearFmTimer();
   const turn = currentFmTurn();
   const q = currentFmQuestion();
@@ -1929,7 +1954,7 @@ function fmHandleAnswer(raw, timedOut) {
   let result;
   if (timedOut) {
     result = "timeout";
-  } else if (fmIsCorrect(g, q.a)) {
+  } else if (raw !== "__salah_dari_admin__" && fmIsCorrect(g, q.a)) {
     if (fm.mode === "fm" && fm.counted[turn.team].has(fm.qPos)) {
       result = "dup";
       flashWarn("Jawaban sama — tidak dihitung dua kali");
@@ -1956,7 +1981,7 @@ function fmHandleAnswer(raw, timedOut) {
   fmRenderBoard();
   renderTop();
   writeGameState("playing");
-  setTimeout(fmAdvance, result === "correct" || result === "dup" ? 800 : 1000);
+  fmRenderControls(); // berhenti di sini: soal berikutnya hanya tampil setelah admin tekan LANJUT
 }
 function fmAdvance() {
   if (!fm) return;
@@ -2057,6 +2082,15 @@ document.querySelectorAll("#fmSetPills .bpill").forEach((b) => {
   });
 });
 $("fmTimeoutBtn").addEventListener("click", () => { if (fm) fmHandleAnswer("", true); });
+$("fmPlayBtn").addEventListener("click", () => {
+  if (!fm || fm.busy || fm.phase !== "ready") return;
+  fm.phase = "running";
+  startFmTimer();
+  fmRenderControls();
+  fmRenderBoard();
+});
+$("fmWrongBtn").addEventListener("click", () => { if (fm && fm.phase === "running") fmHandleAnswer("__salah_dari_admin__", false); });
+$("fmNextBtn").addEventListener("click", () => { if (fm) fmAdvance(); });
 
 /* ===== Mode Admin (nilai manual) =====
    Papan di layar operator menampilkan semua jawaban sejak awal. Peserta
@@ -2123,23 +2157,20 @@ function manualAdminWrong() {
     if (round.strikes >= MAX_STRIKE) endRound("strike");
   }, 650);
 }
-$("fmAdminEyeBtn").addEventListener("click", () => {
-  if (!fm || fm.busy) return;
+/* Klik mata di papan (baris soal berjalan) atau tombol sahkan (tie-breaker):
+   admin memilihkan jawaban peserta — hanya berlaku saat timer berjalan. */
+function fmAdminConfirm() {
+  if (!fm || fm.busy || fm.phase !== "running") return;
   const q = currentFmQuestion();
   if (q) fmHandleAnswer(q.main, false);
-});
+}
+$("fmAdminEyeBtn").addEventListener("click", fmAdminConfirm);
 $("adminWrongBtn").addEventListener("click", manualAdminWrong);
 $("adminModeBtn").addEventListener("click", () => {
   adminManual = !adminManual;
   persistAdminManual();
   renderAdminModeBtn();
-  if (fm && adminManual) {
-    clearFmTimer();
-    const bar = $("fmTimerBar"), txt = $("fmTimerText");
-    if (bar) { bar.style.width = "100%"; bar.classList.remove("low"); }
-    if (txt) txt.textContent = "MANUAL";
-    const b = $("fmAdminEyeBtn"); if (b) b.hidden = false;
-  }
+  if (fm) fmRenderControls(); // Babak 5 selalu dialur admin (play/klik mata/LANJUT), Mode Admin tidak mengubahnya
   renderBoard();
   renderBabakControls();
   renderTop();
